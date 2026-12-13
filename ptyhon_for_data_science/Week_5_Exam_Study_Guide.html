@@ -1,0 +1,1274 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Week 5 MTech exam study guide: NumPy, pandas, preprocessing, worked examples, coding practice and MCQs.">
+<title>Week 5 Exam Study Guide</title>
+<style>
+:root { color-scheme: light; --ink:#243247; --muted:#58677a; --accent:#176c70; --line:#dbe3eb; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:#f3f6fa; color:var(--ink); font:17px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.layout { max-width:1500px; margin:auto; display:grid; grid-template-columns:285px minmax(0,1fr); gap:30px; padding:30px; }
+nav { position:sticky; top:24px; max-height:calc(100vh - 48px); overflow:auto; align-self:start; font-size:14px; padding:18px; background:white; border:1px solid var(--line); border-radius:12px; }
+nav strong { display:block; font-size:18px; margin-bottom:10px; }
+nav ol { list-style:none; padding:0; margin:0; }
+nav li { margin:8px 0; line-height:1.5; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+a:focus-visible,summary:focus-visible,button:focus-visible { outline:3px solid #176c70; outline-offset:3px; }
+main { min-width:0; background:white; padding:38px 48px; border:1px solid var(--line); border-radius:12px; }
+h1 { font-size:2.1rem; line-height:1.25; margin-top:0; color:#153c51; }
+h2 { font-size:1.5rem; line-height:1.4; margin-top:2.6rem; padding-top:1rem; border-top:1px solid var(--line); scroll-margin-top:24px; }
+h3 { font-size:1.15rem; margin-top:1.7rem; }
+p { margin:1em 0; }
+li { margin:6px 0; }
+code { font-family:Consolas,"Courier New",monospace; font-size:.88em; background:#eef3f7; padding:2px 5px; border-radius:4px; overflow-wrap:anywhere; }
+pre { background:#122638; color:#edf3fa; padding:18px 20px; border-radius:9px; overflow:auto; line-height:1.6; tab-size:4; }
+pre code { background:none; color:inherit; padding:0; border-radius:0; overflow-wrap:normal; }
+.table-scroll { overflow-x:auto; margin:20px 0; }
+table { border-collapse:collapse; width:100%; font-size:.93em; }
+th,td { border:1px solid var(--line); padding:10px 13px; text-align:left; vertical-align:top; }
+th { background:#eaf4f4; color:#154f54; }
+tr:nth-child(even) td { background:#fafcfe; }
+details { border:1px solid #c7dddd; border-radius:9px; background:#f6fbfb; padding:14px 18px; margin:20px 0; }
+summary { cursor:pointer; font-weight:650; color:#155c61; }
+blockquote { border-left:4px solid var(--accent); padding-left:18px; color:var(--muted); }
+.toolbar { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:25px; }
+button { background:#176c70; color:white; border:0; border-radius:7px; padding:10px 15px; cursor:pointer; font:inherit; font-size:14px; }
+button:hover { background:#115255; }
+@media(max-width:1000px) { .layout { grid-template-columns:1fr; padding:16px; gap:16px; } nav { position:static; max-height:260px; } main { padding:25px; } }
+@media(max-width:600px) { body { font-size:16px; } main { padding:20px 16px; } h1 { font-size:1.65rem; } h2 { font-size:1.3rem; } }
+@media print { @page { margin:16mm; } body { background:white; font-size:10pt; } .layout { display:block; padding:0; } nav,.toolbar { display:none; } main { border:0; padding:0; } h2 { break-after:avoid; } pre { background:#f3f5f7; color:#111; white-space:pre-wrap; overflow-wrap:anywhere; break-inside:avoid; border:1px solid #ddd; } .table-scroll { overflow:visible; } table { font-size:9pt; } tr { break-inside:avoid; } details { background:white; } }
+</style>
+</head>
+<body>
+<div class="layout">
+<nav aria-label="Contents"><strong>Week 5 contents</strong><ol><li><a href="#1-what-to-study-and-in-what-order">1. What to study, and in what order</a></li><li><a href="#2-before-numpy-what-does-the-data-look-like">2. Before NumPy: what does the data look like?</a></li><li><a href="#3-creating-arrays-and-understanding-their-shape">3. Creating arrays and understanding their shape</a></li><li><a href="#4-indexing-slicing-masks-and-copies">4. Indexing, slicing, masks and copies</a></li><li><a href="#5-vectorization-and-broadcasting-explained-with-shapes">5. Vectorization and broadcasting, explained with shapes</a></li><li><a href="#6-axis-and-statistics-the-most-useful-exam-skill">6. Axis and statistics: the most useful exam skill</a></li><li><a href="#7-multiplication-and-basic-linear-algebra">7. Multiplication and basic linear algebra</a></li><li><a href="#8-loading-data-choose-the-right-reader">8. Loading data: choose the right reader</a></li><li><a href="#9-missing-values-detection-statistics-and-imputation">9. Missing values: detection, statistics and imputation</a></li><li><a href="#10-scaling-work-through-the-numbers">10. Scaling: work through the numbers</a></li><li><a href="#11-encoding-categories-without-inventing-an-order">11. Encoding categories without inventing an order</a></li><li><a href="#12-titanic-assignment-a-practical-map">12. Titanic assignment: a practical map</a></li><li><a href="#13-pandas-labels-are-part-of-the-computation">13. pandas: labels are part of the computation</a></li><li><a href="#14-lecture-exercise-count-values-within-standard-deviations">14. Lecture exercise: count values within standard deviations</a></li><li><a href="#15-corrections-and-scope-notes-for-the-supplied-materials">15. Corrections and scope notes for the supplied materials</a></li><li><a href="#16-coding-practice-attempt-before-opening-the-answers">16. Coding practice: attempt before opening the answers</a></li><li><a href="#17-mcqs-and-output-questions">17. MCQs and output questions</a></li><li><a href="#18-last-revision-what-to-remember-under-exam-pressure">18. Last revision: what to remember under exam pressure</a></li><li><a href="#19-source-and-verification-notes">19. Source and verification notes</a></li></ol></nav>
+<main><div class="toolbar"><button id="answers" type="button">Expand all answers</button><button id="print" type="button">Print / Save as PDF</button></div><h1>Week 5: NumPy, pandas and data preprocessing</h1>
+<p>Beginner-friendly notes for the MTech final exam: concepts, small worked examples, coding patterns and MCQ practice.</p>
+<h2 id="1-what-to-study-and-in-what-order">1. What to study, and in what order</h2>
+<p>The Week 5 notebooks cover NumPy arrays, vectorization, broadcasting, statistics, matrix operations, loading wine data, missing values, and a pandas outline. Assignment 1 adds a complete preprocessing workflow using Penguins and Titanic.</p>
+<p>Start with sections 2–6. They explain the array ideas that make the assignment code understandable. Then study missing values, scaling and encoding. Finish with pandas and the practice questions. Do not just read the code: hide the output, predict it, and run it.</p>
+<p><strong>Priority guide:</strong></p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Priority</th>
+  <th>Topics</th>
+  <th>Why they matter</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Highest</td>
+  <td>Shape, indexing, axis, broadcasting, missing values, scaling, encoding</td>
+  <td>Repeated across lectures and assignments; useful for output questions and coding</td>
+</tr>
+<tr>
+  <td>High</td>
+  <td>Views/copies, dtype, statistics, pandas alignment and selection</td>
+  <td>Small mistakes change the result or cause errors</td>
+</tr>
+<tr>
+  <td>Also covered</td>
+  <td>Dot/cross products, trace, determinant, covariance, correlation, skew</td>
+  <td>Explicitly listed in the lecture outlines</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is a coverage guide, not a prediction of the exam. The NumPy-only restriction belongs to Assignment 1; follow the exam question's own restrictions.</p>
+<h2 id="2-before-numpy-what-does-the-data-look-like">2. Before NumPy: what does the data look like?</h2>
+<p>A dataset is usually a table. A <strong>row</strong> is one observation, such as one penguin. A <strong>column</strong> is one feature, such as body mass. A <strong>target</strong> is the answer we want to predict, such as whether a passenger survived.</p>
+<pre><code class="language-text">             length  mass
+penguin 0       40   3000
+penguin 1       50   5000
+penguin 2       45   4000
+</code></pre>
+<p>This table has shape <code>(3, 2)</code>: three rows and two columns. The row number starts at zero in NumPy.</p>
+<p>NumPy's main object is an <code>ndarray</code>: an array with a shape and a single dtype. pandas adds row/column labels and allows different columns to have different dtypes.</p>
+<pre><code class="language-python">import numpy as np
+import pandas as pd
+
+numbers = [1, 2, 3]
+a = np.array(numbers)
+print(numbers * 2)  # [1, 2, 3, 1, 2, 3]
+print(a * 2)        # [2 4 6]
+</code></pre>
+<p>The list repeats; the array multiplies each number. This difference is a common output-question trap.</p>
+<h2 id="3-creating-arrays-and-understanding-their-shape">3. Creating arrays and understanding their shape</h2>
+<pre><code class="language-python">import numpy as np
+
+a = np.array([[1, 2, 3], [4, 5, 6]])
+print(a.shape)  # (2, 3)
+print(a.ndim)   # 2: number of axes
+print(a.size)   # 6: total number of elements
+print(a.dtype)  # an integer dtype; exact width can depend on environment
+</code></pre>
+<p><strong>Memory tip:</strong> shape is the arrangement, size is the count, ndim is the number of entries in the shape tuple.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Code</th>
+  <th>Meaning / result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>np.zeros((2, 3))</code></td>
+  <td>Two rows, three columns, filled with <code>0.0</code></td>
+</tr>
+<tr>
+  <td><code>np.ones((2, 3))</code></td>
+  <td>Same shape, filled with <code>1.0</code></td>
+</tr>
+<tr>
+  <td><code>np.full((2, 3), 7)</code></td>
+  <td>Same shape, filled with 7</td>
+</tr>
+<tr>
+  <td><code>np.empty((2, 3))</code></td>
+  <td>Allocates an array without initializing its values; do not predict the contents</td>
+</tr>
+<tr>
+  <td><code>np.eye(3)</code></td>
+  <td>3×3 identity matrix: diagonal 1, elsewhere 0</td>
+</tr>
+<tr>
+  <td><code>np.ones_like(a)</code></td>
+  <td>Ones with the shape and, by default, dtype of <code>a</code></td>
+</tr>
+<tr>
+  <td><code>np.arange(1, 7, 2)</code></td>
+  <td><code>[1, 3, 5]</code>; stop excluded</td>
+</tr>
+<tr>
+  <td><code>np.linspace(0, 1, 5)</code></td>
+  <td><code>[0, .25, .5, .75, 1]</code>; endpoint included by default</td>
+</tr>
+</tbody>
+</table></div>
+<p>Use <code>linspace</code> when the number of evenly spaced points matters. Use <code>arange</code> when the step matters; floating-point steps can make endpoints surprising.</p>
+<h3>Dtype: the array must choose a common representation</h3>
+<pre><code class="language-python">print(np.array([1, 2.5]))         # [1.  2.5]
+print(np.array([1, 2.5, &quot;cat&quot;]))  # all elements represented as strings
+print(np.array([1+2j, 3+0j]))     # complex array
+print(np.array([True, False]))    # boolean array
+
+b = np.array([1, 2, 3])
+b[0] = 9.8
+print(b)                        # [9 2 3]: assignment casts to integer
+</code></pre>
+<p>An integer array cannot directly store a floating NaN. Convert to float before inserting missing numerical values. Fixed-width NumPy string arrays can also truncate longer strings assigned later; use a sufficiently wide string dtype or <code>object</code> when editing text.</p>
+<details>
+<summary>Follow-up Q&amp;A: When is dtype decided, and why does [1, 2.5, "cat"] become strings?</summary>
+
+<p><strong>Question:</strong> Is the data type decided when creating a NumPy array? How does NumPy select it when the input contains different types?</p>
+<p><strong>Answer:</strong> Yes. When you create an ordinary array, NumPy either infers a common dtype from the input or uses the <code>dtype</code> you explicitly request. All entries use that array dtype. For these simple mixed inputs, it chooses a representation that can accommodate the supplied values.</p>
+<pre><code class="language-python">import numpy as np
+
+a = np.array([1, 2, 3])
+print(a.dtype.kind)  # i: signed integer
+
+b = np.array([1, 2.5])
+print(b)             # [1.  2.5]
+print(b.dtype.kind)  # f: floating point
+
+c = np.array([1, 2.5, &quot;cat&quot;])
+print(c)             # ['1' '2.5' 'cat']
+print(c.dtype.kind)  # U: Unicode string
+</code></pre>
+<p>For <code>[1, 2.5]</code>, an integer dtype would lose the fractional part, so NumPy chooses floating point and converts <code>1</code> to <code>1.0</code>. For <code>[1, 2.5, &quot;cat&quot;]</code>, a numerical dtype cannot represent <code>&quot;cat&quot;</code>, but strings can represent all three values. The numbers become text, so the array no longer supports ordinary numerical arithmetic.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Input</th>
+  <th>Inferred representation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>[True, False]</code></td>
+  <td>Boolean</td>
+</tr>
+<tr>
+  <td><code>[True, 2]</code></td>
+  <td>Integer; <code>True</code> becomes 1</td>
+</tr>
+<tr>
+  <td><code>[1, 2.5]</code></td>
+  <td>Floating point</td>
+</tr>
+<tr>
+  <td><code>[1, 2+3j]</code></td>
+  <td>Complex</td>
+</tr>
+<tr>
+  <td><code>[1, 2.5, &quot;cat&quot;]</code></td>
+  <td>Unicode strings</td>
+</tr>
+</tbody>
+</table></div>
+<p>This is a memory guide for common simple inputs, rather than a universal rule for every NumPy dtype. Exact integer widths and inferred string widths can vary; focus on the kind of data rather than memorizing the exact <code>&lt;U...</code> suffix.</p>
+<p><strong>You can choose the dtype yourself:</strong></p>
+<pre><code class="language-python">print(np.array([1, 2, 3], dtype=float)) # [1. 2. 3.]
+
+try:
+    np.array([1, 2.5, &quot;cat&quot;], dtype=float)
+except ValueError:
+    print(&quot;Cannot convert cat to a float&quot;)
+</code></pre>
+<p>An explicit dtype requests conversion; it cannot make an incompatible value valid.</p>
+<p><strong>Exam trap: later assignment does not automatically change dtype.</strong></p>
+<pre><code class="language-python">a = np.array([1, 2, 3]) # integer dtype established at creation
+a[0] = 2.9
+print(a)               # [2 2 3]: fractional part is discarded
+
+a = a.astype(float)    # create a converted array and keep it
+a[0] = 2.9
+print(a)               # [2.9 2.  3. ]
+</code></pre>
+<p><code>astype(float)</code> does not restore a fraction already lost. Here we explicitly assign 2.9 again after converting.</p>
+<p><strong>If you deliberately want mixed Python types:</strong></p>
+<pre><code class="language-python">mixed = np.array([1, 2.5, &quot;cat&quot;], dtype=object)
+print(mixed.dtype)                    # object
+print([type(value).__name__ for value in mixed]) # ['int', 'float', 'str']
+</code></pre>
+<p>The array still has one dtype, <code>object</code>, but its entries reference Python objects of different types. That flexibility does not make mixed text-and-number arithmetic valid.</p>
+<p><strong>Memory tip:</strong> choose the common representation at creation; cast into that representation on assignment. To change it, convert explicitly.</p>
+</details>
+
+
+<h3>Random arrays</h3>
+<pre><code class="language-python">rng = np.random.default_rng(42)
+u = rng.random((2, 3))          # uniform values in [0, 1)
+z = rng.standard_normal((2, 3)) # normal values: mean 0, std 1 in the distribution
+integers = rng.integers(1, 6, size=4)  # 1 through 5; upper bound excluded
+</code></pre>
+<p>A seed makes a sequence reproducible. Calling the generator again advances it. A small normal sample need not have a sample mean of exactly zero. The lecture also uses <code>np.random.randint</code>; its upper bound is excluded too.</p>
+<h3>Reshape and transpose</h3>
+<pre><code class="language-python">x = np.arange(6)
+A = x.reshape(2, 3)
+print(A)     # [[0 1 2]
+             #  [3 4 5]]
+print(A.T)   # [[0 3]
+             #  [1 4]
+             #  [2 5]]
+print(x.reshape(3, -1).shape)  # (3, 2)
+print(x.T.shape)               # (6,): 1-D transpose does not add an axis
+print(x[:, None].shape)        # (6, 1): a column-shaped array
+</code></pre>
+<p>Reshape preserves the number of elements: 6 cannot become <code>(2, 4)</code>. One <code>-1</code> asks NumPy to infer a dimension. Transpose exchanges axes, rather than just rearranging the same flattened sequence. For a 2-D array, <code>A.swapaxes(0, 1)</code> has the same result as <code>A.T</code>. For higher dimensions, <code>.T</code> reverses all axes.</p>
+<details>
+<summary>Follow-up Q&amp;A: How does print(x[:, None].shape) work?</summary>
+
+<p><strong>Question:</strong> What does <code>x[:, None]</code> mean, and why does its shape have an extra dimension?</p>
+<p><strong>Answer:</strong> For a one-dimensional array, <code>:</code> keeps every element along its existing axis. <code>None</code> adds a new axis of length 1 at that position. It changes the arrangement of the data; it does not insert a missing value or add an extra number.</p>
+<pre><code class="language-python">import numpy as np
+
+x = np.array([10, 20, 30])
+print(x.shape)          # (3,): one axis containing three elements
+print(x[:, None])
+# [[10]
+#  [20]
+#  [30]]
+print(x[:, None].shape) # (3, 1): three rows, one column
+</code></pre>
+<p>Read <code>x[:, None]</code> as “keep the existing axis, then add a new axis.” The new array is two-dimensional, with one value in each row. <code>.shape</code> reports that arrangement, and <code>print</code> displays the tuple.</p>
+<p>The comma separates axis instructions; it does not mean there are already two axes in x. A <code>None</code> entry creates an axis instead of selecting an existing one.</p>
+<p><strong>The position of <code>None</code> matters:</strong></p>
+<pre><code class="language-python">print(x[None, :])       # [[10 20 30]]
+print(x[None, :].shape) # (1, 3): one row, three columns
+print(x[:, None].shape)# (3, 1): three rows, one column
+print(x.size, x[:, None].size) # 3 3: same number of elements
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Expression for a 1-D x of length n</th>
+  <th>Shape</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>x</code></td>
+  <td><code>(n,)</code></td>
+  <td>One-dimensional array; no separate row/column axes</td>
+</tr>
+<tr>
+  <td><code>x[:, None]</code></td>
+  <td><code>(n, 1)</code></td>
+  <td>Column-shaped two-dimensional array</td>
+</tr>
+<tr>
+  <td><code>x[None, :]</code></td>
+  <td><code>(1, n)</code></td>
+  <td>Row-shaped two-dimensional array</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>None</code> here is an alias for <code>np.newaxis</code>. For this 1-D input, these produce the same values and shape:</p>
+<pre><code class="language-python">print(x[:, np.newaxis].shape) # (3, 1)
+print(x.reshape(-1, 1).shape) # (3, 1)
+print(x.T.shape)             # (3,): transposing a 1-D array adds no axis
+</code></pre>
+<p><strong>Why it helps with broadcasting:</strong> suppose you want to add one offset to each row of a table.</p>
+<pre><code class="language-python">table = np.array([[1, 2], [3, 4], [5, 6]]) # shape (3, 2)
+offset = np.array([10, 20, 30])            # shape (3,)
+
+result = table + offset[:, None]          # (3, 2) + (3, 1)
+print(result)
+# [[11 12]
+#  [23 24]
+#  [35 36]]
+</code></pre>
+<p>The added axis makes each offset occupy its own row, then broadcasting applies it across that row's two columns. Without it, <code>(3, 2) + (3,)</code> fails because the rightmost dimensions 2 and 3 do not match.</p>
+<p>For the original lecture example <code>x = np.arange(6)</code>, <code>print(x[:, None].shape)</code> prints <strong><code>(6, 1)</code></strong>.</p>
+<p><strong>Exam traps:</strong> <code>(3,)</code>, <code>(3, 1)</code> and <code>(1, 3)</code> are different shapes. A 1-D array is not automatically a row or column matrix. Adding an axis leaves the element count unchanged. Basic indexing with <code>None</code> creates a view that shares data with x; use <code>.copy()</code> if you need independent storage.</p>
+<p><strong>Memory tip:</strong> <code>None</code> means “new axis here.” After <code>:</code> gives a column; before <code>:</code> gives a row, for a 1-D input.</p>
+</details>
+
+
+<h2 id="4-indexing-slicing-masks-and-copies">4. Indexing, slicing, masks and copies</h2>
+<p>Use this table for the next examples:</p>
+<pre><code class="language-python">A = np.array([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
+print(A[1, 2])    # 60: row 1, column 2
+print(A[0])       # [10 20 30]: first row
+print(A[:, 1])    # [20 50 80]: all rows, column 1
+print(A[:2, 1:])  # [[20 30], [50 60]]
+print(A[-1])      # [70 80 90]: last row
+print(A[:, 1:2].shape)  # (3, 1)
+print(A[:, 1].shape)    # (3,)
+</code></pre>
+<p><code>start:stop:step</code> includes start and excludes stop. <code>:</code> means all entries along that axis. <strong>Memory tip:</strong> say <code>A[row, column]</code> aloud before writing the index.</p>
+<h3>Basic slices share data; advanced selections produce copies</h3>
+<pre><code class="language-python">a = np.array([1, 2, 3, 4])
+s = a[:2]
+s[0] = 99
+print(a)  # [99 2 3 4]
+
+a = np.array([1, 2, 3, 4])
+chosen = a[[0, 2]]
+chosen[0] = 99
+print(a)  # [1 2 3 4]
+
+independent = a[:2].copy()
+</code></pre>
+<p>A basic slice is a <strong>view</strong>, like a second window onto the same data. Integer-array indexing and boolean indexing return copies when retrieving values. Direct indexed assignment, such as <code>a[[0, 2]] = 99</code>, still writes into <code>a</code>. A Python list slice creates a new list; the lecture contrasts that with NumPy slices.</p>
+<p>Do not assume every reshape creates a copy: it can share data when possible.</p>
+<h3>Fancy indexing: paired positions versus a rectangular selection</h3>
+<pre><code class="language-python">A = np.array([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
+print(A[[0, 2]])                 # rows 0 and 2
+print(A[[0, 2], [1, 2]])         # [20 90]: paired coordinates (0,1), (2,2)
+print(A[np.ix_([0, 2], [1, 2])]) # [[20 30], [80 90]]: all selected combinations
+</code></pre>
+<details>
+<summary>Follow-up Q&amp;A: Why do paired indices and np.ix_ select different values?</summary>
+
+<p><strong>Question:</strong> How do <code>A[[0, 2], [1, 2]]</code> and <code>A[np.ix_([0, 2], [1, 2])]</code> work?</p>
+<p>Start by labeling every row and column. Remember that numbering starts at zero:</p>
+<pre><code class="language-text">                 column 0   column 1   column 2
+row 0               10         20         30
+row 1               40         50         60
+row 2               70         80         90
+</code></pre>
+<pre><code class="language-python">import numpy as np
+A = np.array([[10, 20, 30], [40, 50, 60], [70, 80, 90]])
+</code></pre>
+<p><strong>1. Two same-shaped index lists select matching pairs.</strong></p>
+<p>In <code>A[[0, 2], [1, 2]]</code>, the first list supplies row indices and the second supplies column indices. NumPy pairs the entries at the same position:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Position in the lists</th>
+  <th>Row from <code>[0, 2]</code></th>
+  <th>Column from <code>[1, 2]</code></th>
+  <th>Selected element</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>First</td>
+  <td>0</td>
+  <td>1</td>
+  <td><code>A[0, 1]</code> = 20</td>
+</tr>
+<tr>
+  <td>Second</td>
+  <td>2</td>
+  <td>2</td>
+  <td><code>A[2, 2]</code> = 90</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">print(A[[0, 2], [1, 2]])       # [20 90]
+print(A[[0, 2], [1, 2]].shape) # (2,)
+</code></pre>
+<p>Think of this as a list of two coordinates: <code>(0,1)</code> and <code>(2,2)</code>. It does not also select <code>(0,2)</code> or <code>(2,1)</code>. For these two equal-length 1-D lists, the pairing is like <code>zip([0,2], [1,2])</code>.</p>
+<p><strong>2. <code>np.ix_</code> selects every row–column combination.</strong></p>
+<p><code>np.ix_([0, 2], [1, 2])</code> prepares indices so that each selected row is combined with every selected column:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Selected row</th>
+  <th>Column 1</th>
+  <th>Column 2</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Row 0</td>
+  <td><code>A[0,1]</code> = 20</td>
+  <td><code>A[0,2]</code> = 30</td>
+</tr>
+<tr>
+  <td>Row 2</td>
+  <td><code>A[2,1]</code> = 80</td>
+  <td><code>A[2,2]</code> = 90</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">print(A[np.ix_([0, 2], [1, 2])])
+# [[20 30]
+#  [80 90]]
+print(A[np.ix_([0, 2], [1, 2])].shape) # (2, 2)
+</code></pre>
+<p>The result is a rectangular table: two selected rows by two selected columns. The selected rows and columns appear in the order you requested.</p>
+<p><strong>How <code>np.ix_</code> creates those combinations:</strong></p>
+<pre><code class="language-python">rows, cols = np.ix_([0, 2], [1, 2])
+print(rows)       # [[0], [2]]: shape (2, 1)
+print(cols)       # [[1, 2]]: shape (1, 2)
+print(rows.shape, cols.shape) # (2, 1) (1, 2)
+print(A[rows, cols])          # [[20 30], [80 90]]
+</code></pre>
+<p>These index arrays broadcast together to shape <code>(2,2)</code>. The row indices act like <code>[[0,0],[2,2]]</code> and the column indices act like <code>[[1,2],[1,2]]</code>, giving all four coordinates. <code>np.ix_</code> returns a tuple of index arrays; <code>A[that_tuple]</code> uses them as the row and column selectors.</p>
+<p>This connects to the earlier <code>None</code> question. For this 2-D example, you can build the same index shapes manually:</p>
+<pre><code class="language-python">rows = np.array([0, 2])[:, None] # (2, 1)
+cols = np.array([1, 2])[None, :] # (1, 2)
+print(A[rows, cols])            # [[20 30], [80 90]]
+</code></pre>
+<p><strong>Memory tip:</strong> plain equal-length lists mean “pair them”; <code>np.ix_</code> means “cross them.” Two coordinate pairs produce two values; two rows crossed with two columns produce four values in a 2×2 table.</p>
+<p><strong>Exam detail:</strong> advanced index arrays are generally combined using broadcasting. The simple pair rule applies here because both plain index arrays have shape <code>(2,)</code>. <code>np.ix_</code> deliberately gives them different shapes to generate a grid. Both selections retrieve copies, so changing a separately stored result will not change A.</p>
+</details>
+
+
+<details>
+<summary>Follow-up Q&amp;A: Why do column indices [[1, 2]] and [1, 2] give the same grid?</summary>
+
+<p><strong>Question:</strong> Why do both <code>A[[[0],[2]], [[1,2]]]</code> and <code>A[[[0],[2]], [1,2]]</code> select the same values?</p>
+<p><strong>Answer:</strong> Both expressions use row indices of shape <code>(2,1)</code>. The column indices have shape <code>(1,2)</code> in the first expression and <code>(2,)</code> in the second. Both are compatible with <code>(2,1)</code> under broadcasting and produce the same <code>(2,2)</code> index grid.</p>
+<pre><code class="language-python">import numpy as np
+A = np.array([[10,20,30], [40,50,60], [70,80,90]])
+print(np.array([[0],[2]]).shape) # (2, 1)
+print(np.array([[1,2]]).shape)   # (1, 2)
+print(np.array([1,2]).shape)     # (2,)
+</code></pre>
+<p>For broadcasting, compare shapes from the right. If one shape has fewer dimensions, treat its missing leading dimensions as length 1 <strong>for the compatibility calculation</strong>:</p>
+<pre><code class="language-text">First expression:      Second expression:
+rows:       (2, 1)     rows:       (2, 1)
+columns:    (1, 2)     columns:       (2,)  → compare as (1, 2)
+result:     (2, 2)     result:     (2, 2)
+</code></pre>
+<p>In both cases, the row and column index grids act like:</p>
+<pre><code class="language-text">rows:       columns:    paired coordinates:
+[[0, 0],    [[1, 2],    [[(0,1), (0,2)],
+ [2, 2]]     [1, 2]]    [(2,1), (2,2)]]
+</code></pre>
+<pre><code class="language-python">first = A[[[0],[2]], [[1,2]]]
+second = A[[[0],[2]], [1,2]]
+print(first)  # [[20 30], [80 90]]
+print(second) # [[20 30], [80 90]]
+assert np.array_equal(first, second)
+assert np.array_equal(second, A[np.ix_([0,2], [1,2])])
+</code></pre>
+<p><strong>What changed from the original paired example?</strong> The crucial change is the row indices becoming column-shaped:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Row selector</th>
+  <th>Column selector</th>
+  <th>Broadcast shape</th>
+  <th>Selected values</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>[0,2]</code>: <code>(2,)</code></td>
+  <td><code>[1,2]</code>: <code>(2,)</code></td>
+  <td><code>(2,)</code></td>
+  <td><code>[20,90]</code>: two coordinate pairs</td>
+</tr>
+<tr>
+  <td><code>[[0],[2]]</code>: <code>(2,1)</code></td>
+  <td><code>[1,2]</code>: <code>(2,)</code></td>
+  <td><code>(2,2)</code></td>
+  <td><code>[[20,30],[80,90]]</code>: four coordinate pairs</td>
+</tr>
+<tr>
+  <td><code>[[0],[2]]</code>: <code>(2,1)</code></td>
+  <td><code>[[1,2]]</code>: <code>(1,2)</code></td>
+  <td><code>(2,2)</code></td>
+  <td>Same four coordinate pairs</td>
+</tr>
+</tbody>
+</table></div>
+<p>The general rule is that <strong>advanced index arrays broadcast, then their corresponding entries specify coordinates</strong>. “Plain lists pair; ix_ crosses” is a shortcut for the earlier examples. This shape-based rule explains all three expressions.</p>
+<p>The 1-D column selector does not permanently become a 2-D array; broadcasting only treats the absent leading axis as length 1. <code>np.ix_</code> explicitly builds the singleton-axis shapes, which is convenient when choosing combinations across multiple axes.</p>
+<p><strong>Memory tip:</strong> inspect the shapes of the selectors. <code>(n,)</code> with <code>(n,)</code> pairs; <code>(n,1)</code> with <code>(m,)</code> makes an n×m grid.</p>
+</details>
+
+
+<h3>Boolean masks: ask a question about every value</h3>
+<pre><code class="language-python">x = np.array([5, 12, 18, 25])
+mask = (x &gt;= 10) &amp; (x &lt; 20)
+print(mask)       # [False True True False]
+print(x[mask])    # [12 18]
+print(mask.sum()) # 2: True counts as 1
+print(np.where(mask, x, 0))  # [0 12 18 0]
+</code></pre>
+<p>Use <code>&amp;</code>, <code>|</code> and <code>~</code> for elementwise AND, OR and NOT. Put parentheses around each comparison. Python <code>and</code>/<code>or</code> try to evaluate the truth of the whole array and fail for ordinary multi-element arrays.</p>
+<p><code>np.where(mask)</code> returns index arrays; <code>np.where(mask, yes, no)</code> selects values. Those are two different uses of the same function.</p>
+<h2 id="5-vectorization-and-broadcasting-explained-with-shapes">5. Vectorization and broadcasting, explained with shapes</h2>
+<p><strong>Vectorization</strong> expresses a whole-array operation instead of a Python loop over individual values:</p>
+<pre><code class="language-python">x = np.array([1., 2., 3.])
+print(x * x + 1)  # [2. 5. 10.]
+print(np.sqrt(x)) # square root of each element
+print(np.exp(x))  # e raised to each element
+</code></pre>
+<p>NumPy's elementwise functions are often called <strong>ufuncs</strong>. The work still happens, but the loops run inside NumPy. Avoid assuming <code>np.vectorize</code> is a speed optimization; it is mainly a convenient wrapper around Python calls.</p>
+<p><strong>Broadcasting</strong> lets compatible shapes participate in arithmetic. To check compatibility, compare dimensions from the <strong>right</strong>. Each pair must be equal, or one must be 1. Treat an absent leading dimension as 1.</p>
+<h3>Example 1: subtract one mean per feature</h3>
+<pre><code class="language-python">X = np.array([[10., 100.], [20., 200.], [30., 300.]])  # (3, 2)
+mu = X.mean(axis=0)                                  # (2,), [20, 200]
+print(X - mu)
+# [[ -10. -100.]
+#  [   0.    0.]
+#  [  10.  100.]]
+</code></pre>
+<p>The same two means are applied to each row. This is why columnwise scaling needs no loop.</p>
+<h3>Example 2: add one offset per row</h3>
+<pre><code class="language-python">X = np.array([[1, 2, 3], [4, 5, 6]])  # (2, 3)
+offset = np.array([10, 20])
+# X + offset fails: rightmost dimensions 3 and 2 do not match.
+print(X + offset[:, None])            # (2,3) + (2,1)
+# [[11 12 13]
+#  [24 25 26]]
+</code></pre>
+<h3>Example 3: two vectors can accidentally create a table</h3>
+<pre><code class="language-python">a = np.array([1, 2, 3])       # (3,)
+b = np.array([[10], [20]])   # (2,1)
+print(a + b)                # shape (2,3)
+# [[11 12 13]
+#  [21 22 23]]
+</code></pre>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Shapes</th>
+  <th>Compatible?</th>
+  <th>Result shape</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>(4, 3)</code> and <code>(3,)</code></td>
+  <td>Yes</td>
+  <td><code>(4, 3)</code></td>
+</tr>
+<tr>
+  <td><code>(4, 3)</code> and <code>(4, 1)</code></td>
+  <td>Yes</td>
+  <td><code>(4, 3)</code></td>
+</tr>
+<tr>
+  <td><code>(4, 3)</code> and <code>(4,)</code></td>
+  <td>No</td>
+  <td>Error</td>
+</tr>
+<tr>
+  <td><code>(2, 1, 3)</code> and <code>(4, 3)</code></td>
+  <td>Yes</td>
+  <td><code>(2, 4, 3)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Memory tip:</strong> broadcasting checks right to left. Equal or one: proceed. Otherwise: stop.</p>
+<h2 id="6-axis-and-statistics-the-most-useful-exam-skill">6. Axis and statistics: the most useful exam skill</h2>
+<pre><code class="language-python">X = np.array([[1, 10], [3, 30], [5, 50]])
+print(X.mean(axis=0)) # [3. 30.]: one result per column
+print(X.mean(axis=1)) # [5.5 16.5 27.5]: one result per row
+print(X.mean())       # 16.5: one result for the whole array
+</code></pre>
+<p>An axis is the dimension that gets reduced. <code>axis=0</code> collapses the row dimension, leaving columns. <code>axis=1</code> collapses the column dimension, leaving rows.</p>
+<p><strong>Memory tip:</strong> for a <code>(rows, columns)</code> table, column statistics use <code>axis=0</code>. Explain it as “remove rows, keep columns,” rather than memorizing vague phrases like “rowwise operation.”</p>
+<pre><code class="language-python">print(X.mean(axis=1, keepdims=True).shape)  # (3, 1)
+centered_rows = X - X.mean(axis=1, keepdims=True)
+</code></pre>
+<p><code>keepdims=True</code> retains a length-one axis so the result broadcasts back correctly.</p>
+<h3>Mean, median, mode and spread</h3>
+<p>For <code>[1, 2, 2, 9]</code>, the mean is 3.5, the median is 2, and the mode is 2. The mean uses every magnitude, the median uses the middle position after sorting, and the mode uses frequency. The unusually large 9 pulls up the mean.</p>
+<pre><code class="language-python">x = np.array([1., 2., 2., 9.])
+print(np.mean(x), np.median(x)) # 3.5 2.0
+print(x.min(), x.max())        # 1.0 9.0
+print(x.var())                 # 10.25
+print(x.std())                 # about 3.2016
+
+values, counts = np.unique(x, return_counts=True)
+mode = values[np.argmax(counts)]
+print(mode)                    # 2.0
+</code></pre>
+<p>There is no standard <code>np.mode</code> function. <code>np.unique</code> sorts these numeric values; <code>argmax</code> returns the first maximum. Thus this pattern selects the smallest tied mode, as required by the Titanic assignment. <code>argmax</code> gives a position, not the actual maximum value.</p>
+<p>Population variance is <code>sum((x - mean)**2) / n</code>. Sample variance uses <code>n - 1</code>. NumPy defaults to <code>ddof=0</code>; pandas Series standard deviation defaults to <code>ddof=1</code>.</p>
+<pre><code class="language-python">x = np.array([1., 2., 3.])
+print(x.std())        # about 0.8165
+print(x.std(ddof=1))  # 1.0
+</code></pre>
+<h3>Cumulative sum and product</h3>
+<pre><code class="language-python">x = np.array([2, 3, 4])
+print(np.cumsum(x)) # [2 5 9]
+print(np.cumprod(x))# [2 6 24]
+print(np.cumprod([0, 2, 3])) # [0 0 0]
+</code></pre>
+<p>A cumulative result keeps the running total at every position; an ordinary sum gives only the final total. On a 2-D array, specify an axis if you want separate row/column runs; <code>np.cumsum(X)</code> and <code>np.cumprod(X)</code> flatten by default. The notebook uses the newer <code>np.cumulative_prod</code>; <code>np.cumprod</code> is the widely supported spelling.</p>
+<h2 id="7-multiplication-and-basic-linear-algebra">7. Multiplication and basic linear algebra</h2>
+<pre><code class="language-python">A = np.array([[1, 2], [3, 4]])
+B = np.array([[5, 6], [7, 8]])
+print(A * B)  # [[5 12], [21 32]]: element by element
+print(A @ B)  # [[19 22], [43 50]]: matrix multiplication
+</code></pre>
+<p>The top-left entry of <code>A @ B</code> is <code>1*5 + 2*7 = 19</code>: a row of A meets a column of B. For 2-D matrices, <code>np.dot(A, B)</code> gives the same result.</p>
+<p><strong>Shape rule:</strong> <code>(m, n) @ (n, p)</code> gives <code>(m, p)</code>. The inside dimensions must match; the outside dimensions describe the answer. This differs from broadcasting for <code>*</code>.</p>
+<pre><code class="language-python">u = np.array([1, 2, 3])
+v = np.array([4, 5, 6])
+print(np.dot(u, v))    # 32 = 1*4 + 2*5 + 3*6
+print(np.cross(u, v))  # [-3 6 -3]: a 3-D vector perpendicular to both
+print(np.trace(A))     # 5: sum of main diagonal
+print(np.linalg.det(A))# about -2: 1*4 - 2*3
+print((A.T @ A).shape) # (2, 2)
+</code></pre>
+<p>For a rectangular <code>X</code> of shape <code>(n_samples, n_features)</code>, <code>X.T @ X</code> has shape <code>(n_features, n_features)</code>. The lecture demonstrates this pattern. A determinant requires a square matrix; zero determinant indicates a singular matrix. Floating-point answers may be close to, rather than exactly, an integer. Use <code>np.isclose</code>/<code>np.allclose</code> for numerical checks.</p>
+<p>The 3-D cross product is a vector; the dot product of two 1-D vectors is a scalar. Do not extend the simple 2-D <code>dot</code> rule blindly to higher-dimensional arrays.</p>
+<h2 id="8-loading-data-choose-the-right-reader">8. Loading data: choose the right reader</h2>
+<h3>Wine dataset from the lecture</h3>
+<p>The folder contains <code>wine+quality.zip</code>. Its CSV files use semicolons and contain a header. This example reads directly from the ZIP, so extraction is unnecessary. Run it with the working directory set to <code>Lectures/Week 5</code>.</p>
+<pre><code class="language-python">import numpy as np
+from zipfile import ZipFile
+
+with ZipFile(&quot;wine+quality.zip&quot;) as archive:
+    with archive.open(&quot;winequality-red.csv&quot;) as file:
+        wine = np.loadtxt(file, delimiter=&quot;;&quot;, skiprows=1)
+
+print(wine.shape)            # (1599, 12)
+print(wine[0])               # first wine, all 12 values
+print(wine[:, -1])           # quality column
+print(wine.mean(axis=0))     # one mean per column
+print(wine.std(axis=0))      # population std per column
+print(wine.min(axis=0))
+print(wine.max(axis=0))
+</code></pre>
+<p>The notebook's <code>np.loadtxt('winequality-red.csv', ...)</code> assumes the CSV has already been extracted and is reachable from the current working directory.</p>
+<h3>Penguins: numerical columns with missing values</h3>
+<pre><code class="language-python"># Assumes penguins.csv has been downloaded into the working directory.
+P = np.genfromtxt(
+    &quot;penguins.csv&quot;, delimiter=&quot;,&quot;, skip_header=1,
+    usecols=(2, 3, 4, 5), dtype=float,
+    missing_values=&quot;NA&quot;, filling_values=np.nan
+)
+species = np.genfromtxt(
+    &quot;penguins.csv&quot;, delimiter=&quot;,&quot;, skip_header=1, usecols=0, dtype=str
+)
+print(P.shape, species.shape) # (344, 4) (344,)
+</code></pre>
+<p><code>loadtxt</code> suits simple complete numeric data. <code>genfromtxt</code> provides missing-value handling. Notice the different names: <strong><code>skiprows</code></strong> versus <strong><code>skip_header</code></strong>. Use <code>1</code> to make the number of skipped header lines explicit.</p>
+<p>In <code>P</code>, column 0 is bill length, 1 is bill depth, 2 is flipper length, and 3 is body mass. These positions differ from the original CSV because only four columns were loaded.</p>
+<h2 id="9-missing-values-detection-statistics-and-imputation">9. Missing values: detection, statistics and imputation</h2>
+<p>NaN means a missing or undefined numerical value. It is not zero, and it is not the literal string <code>&quot;NA&quot;</code> or <code>&quot;nan&quot;</code>.</p>
+<pre><code class="language-python">P = np.array([[1., 10.], [np.nan, 20.], [3., np.nan]])
+missing = np.isnan(P)
+print(missing.sum())             # 2 missing cells
+print(missing.sum(axis=0))       # [1 1] missing cells per column
+print(missing.any(axis=1))       # [False True True]
+print(missing.any(axis=1).sum()) # 2 rows with at least one missing cell
+print(missing.all(axis=1))       # [False False False]
+print(P.mean(axis=0))            # [nan nan]
+print(np.nanmean(P, axis=0))     # [2. 15.]
+print(np.nan == np.nan)          # False
+</code></pre>
+<p>Use <code>np.isnan</code>, not <code>x == np.nan</code>. <code>any</code> means at least one; <code>all</code> means every one. Missing cells and incomplete rows are different counts: the tutorial's Penguins output has <strong>8 missing cells in 2 rows</strong>, with 2 missing entries in each of the four numerical columns.</p>
+<p>The NaN-aware family includes <code>nanmean</code>, <code>nanmedian</code>, <code>nanstd</code>, <code>nanmin</code> and <code>nanmax</code>. They ignore missing entries. An all-missing column still has no usable mean or median and needs a separate policy.</p>
+<h3>Fill each missing cell with its own column statistic</h3>
+<pre><code class="language-python">P = np.array([[1., 10.], [np.nan, 20.], [3., np.nan]])
+means = np.nanmean(P, axis=0) # [2., 15.]
+medians = np.nanmedian(P, axis=0)
+
+P_mean = P.copy()
+rows, cols = np.where(np.isnan(P))
+P_mean[rows, cols] = means[cols]
+print(P_mean) # [[1. 10.], [2. 20.], [3. 15.]]
+
+P_median = np.where(np.isnan(P), medians, P)
+assert not np.isnan(P_mean).any()
+assert np.isnan(P).sum() == 2  # original remains unchanged
+</code></pre>
+<p><code>rows</code> and <code>cols</code> identify paired missing coordinates. <code>means[cols]</code> chooses the appropriate mean for each cell. The shorter <code>where</code> solution works because the column vector broadcasts across rows.</p>
+<p><strong>Mean versus median:</strong> the mean is sensitive to extreme values. The median is often a better fill for skewed features. Filling with the mean preserves the observed-data mean but usually reduces variance because the new entries have zero deviation from that mean. Imputation creates no new information and can weaken relationships between features.</p>
+<h3>Drop incomplete rows when that is the chosen policy</h3>
+<pre><code class="language-python">keep = ~np.isnan(P).any(axis=1)
+P_complete = P[keep]
+# If species labels accompany P, filter them with exactly the same keep mask.
+</code></pre>
+<p>For Penguins, the two incomplete rows have all four measurements missing. Dropping those rows can be more defensible than inventing a full measurement profile. Follow the assignment's requested imputations first, then explain that tradeoff. Missing categorical sex values could be retained as an explicit <code>Unknown</code>, imputed under a stated rule, or excluded when needed; dropping observations is not automatically the only correct choice.</p>
+<h3>Mode when NaNs are present</h3>
+<p>For the take-home's “excluding missing” mode, remove NaNs first:</p>
+<pre><code class="language-python">col = np.array([2., np.nan, 2., 1.])
+valid = col[~np.isnan(col)]
+values, counts = np.unique(valid, return_counts=True)
+mode = values[np.argmax(counts)] if valid.size else np.nan
+print(mode) # 2.0
+</code></pre>
+<p>Ordinary mean/median/std/min/max propagate NaN for an affected column. Mode needs an explicit missing-value policy: there is no NumPy mode whose NaN behavior you can assume. For a “without excluding missing” task, state whether you treat missingness as a counted category or report the statistic as undefined. Preserve the assignment's smallest-value tie rule for numeric modes.</p>
+<h2 id="10-scaling-work-through-the-numbers">10. Scaling: work through the numbers</h2>
+<p>Why scale? A difference of 1000 grams can overwhelm a difference of 5 millimetres in a distance calculation. The units and numerical range affect the result. Scaling makes numerical features more comparable.</p>
+<h3>Min–max scaling</h3>
+<p>Formula: <code>scaled = (x - minimum) / (maximum - minimum)</code>.</p>
+<p>For <code>[10, 20, 30]</code>, subtract 10 and divide by 20: <code>[0, 0.5, 1]</code>.</p>
+<pre><code class="language-python">X = np.array([[10., 100.], [20., 200.], [30., 300.]])
+lo = X.min(axis=0)
+span = X.max(axis=0) - lo
+safe_span = np.where(span == 0, 1, span)
+X_minmax = (X - lo) / safe_span
+print(X_minmax) # [[0. 0.], [.5 .5], [1. 1.]]
+</code></pre>
+<p>A constant column has zero range. The guard maps it to zero instead of dividing by zero. The fitted data's nonconstant columns reach 0 and 1; future values outside the fitted range can produce values below 0 or above 1.</p>
+<h3>Z-score standardization</h3>
+<p>Formula: <code>z = (x - mean) / standard_deviation</code>.</p>
+<p>For <code>[10, 20, 30]</code>, mean = 20 and population std ≈ 8.165. The result is approximately <code>[-1.225, 0, 1.225]</code>.</p>
+<pre><code class="language-python">mu = X.mean(axis=0)
+sigma = X.std(axis=0)
+safe_sigma = np.where(sigma == 0, 1, sigma)
+X_z = (X - mu) / safe_sigma
+assert np.allclose(X_z.mean(axis=0), 0)
+assert np.allclose(X_z.std(axis=0), 1)
+</code></pre>
+<p>The assertions apply here because every column is nonconstant. A constant column mapped to zero has std 0, not 1. Z-scores are not restricted to <code>[0, 1]</code>. Standardization does not turn an arbitrary distribution into a normal distribution.</p>
+<h3>What the outlier example teaches</h3>
+<pre><code class="language-python">values = np.array([1., 2., 3., 4., 100.])
+minmax = (values - values.min()) / np.ptp(values)
+z = (values - values.mean()) / values.std()
+print(np.round(minmax, 3)) # [0. 0.01 0.02 0.03 1.]
+print(np.round(z, 3))      # [-0.538 -0.513 -0.487 -0.461 1.999]
+</code></pre>
+<p>The outlier compresses the four ordinary values into a small interval under both methods. Min–max directly depends on extremes; z-score also depends on an outlier-sensitive mean and std. If asked to choose between these two, explain the tradeoff; neither is robust. Median/IQR-based scaling is a useful extension when strong outliers are present, but it is not the assignment's requested calculation.</p>
+<p><strong>Memory tip:</strong> min–max sets endpoints; z-score sets centre and spread. A z-score is not a “z-test.”</p>
+<p>For predictive modeling, split the data first. Compute imputation/scaling statistics on training data and reuse them on test data. Using test data to fit those statistics leaks information. This is an exam-relevant extension beyond the basic assignment.</p>
+<h2 id="11-encoding-categories-without-inventing-an-order">11. Encoding categories without inventing an order</h2>
+<p>Numbers can identify categories without being measurements. Ticket class is ordinal: First, Second, Third have a meaningful order. Island names and penguin species are nominal: their names have no natural magnitude.</p>
+<h3>Label encoding with <code>unique</code></h3>
+<pre><code class="language-python">species = np.array([&quot;Gentoo&quot;, &quot;Adelie&quot;, &quot;Gentoo&quot;, &quot;Chinstrap&quot;])
+categories, codes = np.unique(species, return_inverse=True)
+print(categories) # ['Adelie' 'Chinstrap' 'Gentoo']
+print(codes)      # [2 0 2 1]
+assert np.array_equal(categories[codes], species)
+</code></pre>
+<p><code>return_inverse</code> gives each original entry's position in the category list. The codes preserve identity, but treating them as ordinary numerical measurements could imply false order or distance.</p>
+<p>The Titanic task calls alphabetically sorted coding “ordinal encoding.” Follow that instruction for the task; alphabetical category codes do not establish a meaningful real-world order.</p>
+<h3>One-hot encoding: one column per category</h3>
+<pre><code class="language-python">onehot = np.zeros((species.size, categories.size), dtype=int)
+onehot[np.arange(species.size), codes] = 1
+print(onehot)
+# [[0 0 1]
+#  [1 0 0]
+#  [0 0 1]
+#  [0 1 0]]
+assert np.all(onehot.sum(axis=1) == 1)
+print(onehot.sum(axis=0)) # [1 1 2]: category counts
+</code></pre>
+<p>Each row chooses its category column. An alternative is <code>np.eye(categories.size, dtype=int)[codes]</code>.</p>
+<pre><code class="language-python">numeric = np.array([[1., 10.], [2., 20.], [3., 30.], [4., 40.]])
+features = np.hstack([numeric, onehot])
+print(features.shape) # (4, 5): 2 numerical + 3 one-hot columns
+</code></pre>
+<p><code>hstack</code> joins 2-D tables horizontally and requires equal row counts. <code>vstack</code> joins vertically and requires equal column counts. For several categorical features, one-hot encode each separately and join the blocks. The total number of one-hot columns is the <strong>sum</strong> of the category counts, not their product.</p>
+<p>In the Penguins tutorial, 4 numerical + 3 species columns produce <code>(344, 7)</code>. Its species counts are <code>[152, 68, 124]</code>. Each single-feature one-hot row sums to 1. If three categorical features are each fully one-hot encoded, the combined row normally sums to 3.</p>
+<p>Keep the category mapping for new data; independently recomputing codes on test data can change their meaning. Decide how to handle unseen categories. A missing token such as <code>&quot;NA&quot;</code> should be handled deliberately before it becomes an accidental category.</p>
+<h2 id="12-titanic-assignment-a-practical-map">12. Titanic assignment: a practical map</h2>
+<p>The take-home uses an 891-row, 15-column CSV. The aim is to describe, clean, encode, impute and scale it using NumPy only.</p>
+<h3>Load strings first and separate the header</h3>
+<pre><code class="language-python"># Assumes titanic.csv is available in the working directory.
+NUMPY_TITANIC = np.genfromtxt(
+    &quot;titanic.csv&quot;, delimiter=&quot;,&quot;, skip_header=1,
+    dtype=str, missing_values=&quot;&quot;, filling_values=&quot;&quot;
+)
+with open(&quot;titanic.csv&quot;, encoding=&quot;utf-8&quot;) as file:
+    COLUMN_NAMES = np.array(file.readline().strip().split(&quot;,&quot;))
+
+missing = NUMPY_TITANIC == &quot;&quot;
+counts = missing.sum(axis=0)
+percentages = 100 * counts / NUMPY_TITANIC.shape[0]
+</code></pre>
+<p>This pattern suits the supplied simple CSV. For arbitrary CSV files containing quoted commas, use a proper CSV parser rather than splitting text manually.</p>
+<p>The denominator for a column's missing percentage is the row count. “More than 50% missing” means <code>percentages &gt; 50</code>, not <code>&gt;= 50</code>.</p>
+<p>Redundant pairs include <code>pclass</code>/<code>class</code>, <code>embarked</code>/<code>embark_town</code>, and <code>survived</code>/<code>alive</code>. Keep one representation from each pair. Keep <code>survived</code> as the target and exclude its equivalent <code>alive</code> from predictors. A derived feature is not necessarily an exact duplicate: <code>alone</code> summarizes family counts but does not preserve the exact counts.</p>
+<p>Whenever you remove columns, update the data and names together:</p>
+<pre><code class="language-python"># Example: remove the duplicate alive column.
+keep = COLUMN_NAMES != &quot;alive&quot;
+NUMPY_TITANIC = NUMPY_TITANIC[:, keep]
+COLUMN_NAMES = COLUMN_NAMES[keep]
+</code></pre>
+<p>Do not reuse old column positions after deletion. Look them up from the current header.</p>
+<h3>Convert selected numerical strings safely</h3>
+<pre><code class="language-python">numerical_names = [&quot;age&quot;, &quot;sibsp&quot;, &quot;parch&quot;, &quot;fare&quot;]
+positions = [np.flatnonzero(COLUMN_NAMES == name)[0] for name in numerical_names]
+text = NUMPY_TITANIC[:, positions]
+NUMERICAL_FEATURES = np.where(text == &quot;&quot;, &quot;nan&quot;, text).astype(float)
+</code></pre>
+<p><code>pclass</code> can reasonably be treated as an ordinal categorical feature. Numeric storage alone does not make a column a continuous measurement. State your feature-type choices and use them consistently.</p>
+<h3>Categorical missing values: mode among observed entries</h3>
+<pre><code class="language-python">col = np.array([&quot;S&quot;, &quot;&quot;, &quot;C&quot;, &quot;S&quot;], dtype=object)
+valid = col[col != &quot;&quot;]
+values, counts = np.unique(valid, return_counts=True)
+fill = values[np.argmax(counts)]
+col[col == &quot;&quot;] = fill
+print(col) # ['S' 'S' 'C' 'S']
+</code></pre>
+<p>Do not count the missing token when choosing a fill category. An entirely missing column has no observed mode and needs an explicit fallback.</p>
+<p>If <code>survived</code> is coded 0/1, its mean is the fraction who survived: <code>[1, 0, 1, 0]</code> has mean 0.5, meaning 50% survival.</p>
+<p><strong>Assignment details easy to miss:</strong></p>
+<ul>
+<li>Preserve <code>NUMERICAL_FEATURES</code>: both imputations start from it independently.</li>
+<li>Both scaling methods start from <code>MEDIAN_IMPUTED</code>, as requested.</li>
+<li>The feature tables joined in Exercise 3 may still contain numerical NaNs; joining is not imputation.</li>
+<li>Keep numerical feature order consistent when printing statistics.</li>
+<li>Round display values to four decimals; retain full precision for calculations.</li>
+<li>Remove columns based on the original missingness assessment, before imputation hides missing values.</li>
+</ul>
+<h2 id="13-pandas-labels-are-part-of-the-computation">13. pandas: labels are part of the computation</h2>
+<h3>Series, DataFrame, Index and array</h3>
+<pre><code class="language-python">import pandas as pd
+import numpy as np
+
+s = pd.Series([10, 20, 30], index=[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])
+df = pd.DataFrame({&quot;name&quot;: [&quot;Ana&quot;, &quot;Ben&quot;, &quot;Cara&quot;],
+                   &quot;mark&quot;: [60., np.nan, 90.]}, index=[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])
+print(df.shape)  # (3, 2)
+print(df[&quot;mark&quot;].shape)    # (3,): Series
+print(df[[&quot;mark&quot;]].shape) # (3, 1): DataFrame
+</code></pre>
+<p>A Series is one labeled column. A DataFrame is a labeled table. Its <code>Index</code> stores axis labels; <code>pd.array</code> creates an array representation, including nullable types, without providing row labels by itself.</p>
+<pre><code class="language-python">nullable = pd.array([1, None, 3], dtype=&quot;Int64&quot;)
+# Nullable integer data can represent missingness with pd.NA.
+</code></pre>
+<h3><code>loc</code> versus <code>iloc</code></h3>
+<pre><code class="language-python">print(df.loc[&quot;a&quot;, &quot;mark&quot;])   # 60.0: label
+print(df.iloc[0, 1])          # 60.0: position
+print(df.loc[&quot;a&quot;:&quot;b&quot;].shape) # (2, 2): endpoint included on this ordered index
+print(df.iloc[0:1].shape)     # (1, 2): stop excluded
+print(df.loc[df[&quot;mark&quot;] &gt;= 70, [&quot;name&quot;, &quot;mark&quot;]]) # Cara's row
+</code></pre>
+<p><strong>Memory tip:</strong> <code>loc</code> = labels; <code>iloc</code> = integer locations. Even if labels are integers, <code>loc[10]</code> means label 10, not the eleventh row. <code>at</code> and <code>iat</code> provide label-based and position-based access to a single value.</p>
+<h3>Arithmetic aligns labels</h3>
+<pre><code class="language-python">s1 = pd.Series([10, 20], index=[&quot;a&quot;, &quot;b&quot;])
+s2 = pd.Series([1, 2], index=[&quot;b&quot;, &quot;c&quot;])
+result = s1 + s2
+# a -&gt; NaN, b -&gt; 21, c -&gt; NaN
+filled = s1.add(s2, fill_value=0)
+# a -&gt; 10, b -&gt; 21, c -&gt; 2
+</code></pre>
+<p>pandas matches <code>b</code> with <code>b</code>, not the first element with the first element. If a question wants positional NumPy arithmetic, explicitly convert with <code>to_numpy()</code> and verify order first.</p>
+<p>When a Series is added to a DataFrame, it normally aligns to <strong>column labels</strong>:</p>
+<pre><code class="language-python">D = pd.DataFrame({&quot;x&quot;: [1, 2], &quot;y&quot;: [10, 20]}, index=[&quot;a&quot;, &quot;b&quot;])
+print(D + pd.Series({&quot;x&quot;: 100, &quot;y&quot;: 1000}))
+# x: [101, 102], y: [1010, 1020]
+print(D.add(pd.Series({&quot;a&quot;: 5, &quot;b&quot;: 6}), axis=&quot;index&quot;))
+# x: [6, 8], y: [15, 26]: one offset per row label
+</code></pre>
+<h3>Index operations, insertion, deletion and reordering</h3>
+<pre><code class="language-python">i = pd.Index([&quot;a&quot;, &quot;b&quot;])
+j = pd.Index([&quot;b&quot;, &quot;c&quot;])
+print(i.union(j).tolist())        # ['a', 'b', 'c']
+print(i.intersection(j).tolist()) # ['b']
+print(i.difference(j).tolist())   # ['a']
+print(i.insert(1, &quot;x&quot;).tolist()) # ['a', 'x', 'b']
+print(i.delete(0).tolist())       # ['b']
+
+reordered = s.reindex([&quot;c&quot;, &quot;a&quot;, &quot;x&quot;])
+# c -&gt; 30, a -&gt; 10, x -&gt; NaN
+</code></pre>
+<p>Index methods return new Index objects; they do not change <code>i</code> in place. <code>reindex</code> selects/reorders by a requested label list and introduces missing values for new labels. <code>sort_index</code> sorts labels; <code>sort_values</code> sorts data values.</p>
+<pre><code class="language-python">df.insert(1, &quot;passed&quot;, df[&quot;mark&quot;] &gt;= 50) # insert a column at position 1
+smaller = df.drop(columns=[&quot;passed&quot;])    # returns a new DataFrame
+</code></pre>
+<h3>Functions on data and missing values</h3>
+<pre><code class="language-python">print(np.sqrt(pd.Series([1., 4., 9.])).tolist()) # [1., 2., 3.]
+print(df[&quot;mark&quot;].mean())   # 75.0: skips missing by default
+print(df[&quot;mark&quot;].median()) # 75.0
+print(df[&quot;mark&quot;].std())    # about 21.2132: ddof=1
+print(df[&quot;mark&quot;].std(ddof=0)) # 15.0
+print(df[&quot;mark&quot;].mean(skipna=False)) # NaN
+
+numeric = df.select_dtypes(include=&quot;number&quot;)
+column_ranges = numeric.apply(lambda col: col.max() - col.min(), axis=0)
+row_sums = numeric.apply(lambda row: row.sum(), axis=1)
+filled = df.fillna({&quot;mark&quot;: df[&quot;mark&quot;].median()})
+complete = df.dropna(subset=[&quot;mark&quot;])
+print(df.isna().sum())
+</code></pre>
+<p>For <code>DataFrame.apply</code>, <code>axis=0</code> passes each column to the function; <code>axis=1</code> passes each row. Prefer direct vector operations when available. Selecting numerical columns prevents accidental arithmetic on text. <code>Series.map</code> can transform individual values or map category names through a dictionary.</p>
+<p>Use a single selection for assignment:</p>
+<pre><code class="language-python">df.loc[df[&quot;mark&quot;].isna(), &quot;mark&quot;] = 75
+</code></pre>
+<p>Avoid chained assignment such as <code>df[df[&quot;mark&quot;].isna()][&quot;mark&quot;] = 75</code>: it does not reliably update the original, and pandas Copy-on-Write semantics make chained assignment ineffective. Do not transfer NumPy slice mutation rules directly to pandas.</p>
+<p>Loading a CSV with pandas: <code>pd.read_csv(&quot;winequality-red.csv&quot;, sep=&quot;;&quot;)</code>. For missing tokens, specify <code>na_values</code> when needed.</p>
+<h3>Covariance, correlation, skew and cumulative statistics</h3>
+<p>Covariance describes how two features vary together; its magnitude depends on their units. Correlation standardizes that relationship to a scale from −1 to 1 for nonconstant features. Positive means they tend to rise together; negative means one tends to fall when the other rises.</p>
+<pre><code class="language-python">D = pd.DataFrame({&quot;x&quot;: [1., 2., 3.], &quot;y&quot;: [2., 4., 6.]})
+print(D.cov())  # [[1, 2], [2, 4]] in x,y order; sample covariance
+print(D.corr()) # all entries 1: exact positive linear relationship
+print(D.cumsum()) # x: [1,3,6], y: [2,6,12]
+print(D.cumprod())# x: [1,2,6], y: [2,8,48]
+print(D.skew())   # 0 for each symmetric three-point column
+</code></pre>
+<p>For NumPy tables with observations in rows, use <code>np.cov(X, rowvar=False)</code> and <code>np.corrcoef(X, rowvar=False)</code> to compare columns. The default <code>rowvar=True</code> instead treats rows as variables.</p>
+<p>Positive skew means a longer right tail, often caused by a few large observations; negative skew means a longer left tail. Correlation does not establish causation, and zero Pearson correlation does not rule out a nonlinear relationship. A constant feature's correlation is undefined.</p>
+<h2 id="14-lecture-exercise-count-values-within-standard-deviations">14. Lecture exercise: count values within standard deviations</h2>
+<p>“1, 2 and 3 standard deviations away” can mean within a distance or beyond it. State your interpretation. Here, <strong>within k standard deviations</strong> means <code>abs(value - mean) &lt;= k*std</code>.</p>
+<pre><code class="language-python">X = np.array([[1., 10.], [2., 20.], [3., 30.]])
+mu = X.mean(axis=0)
+sd = X.std(axis=0)
+for k in (1, 2, 3):
+    within = np.abs(X - mu) &lt;= k * sd
+    print(k, within.sum(axis=0))
+# 1 [1 1]
+# 2 [3 3]
+# 3 [3 3]
+</code></pre>
+<p>For beyond k standard deviations, use <code>&gt;</code> instead. For the band between one and two, combine <code>distance &gt; sd</code> with <code>distance &lt;= 2*sd</code>. For incomplete data, compute <code>nanmean</code>/<code>nanstd</code> and keep track of valid counts when computing percentages.</p>
+<p>Repeat the wine ZIP example with <code>winequality-white.csv</code> and compare the per-feature statistics. Do not assume equal row counts. Also do not assume the normal-distribution 68–95–99.7 rule applies to every real feature: it is a rule for approximately normal distributions, not a guarantee from standardization.</p>
+<h2 id="15-corrections-and-scope-notes-for-the-supplied-materials">15. Corrections and scope notes for the supplied materials</h2>
+<ul>
+<li>The post-lecture notebook puts the text “Numpy Vectorization and Broadcasting” in a <strong>code</strong> cell. That cell is explanatory prose, not runnable Python; it would raise a syntax error if executed as code.</li>
+<li>Notebook outputs can reflect earlier execution state. In the slicing example, the original array already shows 89 in a saved output. Use fresh arrays when practicing, and reason from the execution order.</li>
+<li>The tutorial prints <code>species_label</code> and <code>species_data</code> beneath the island headings. To show island results, print <code>island_labels</code> and <code>island_data</code> instead.</li>
+<li>The tutorial's body-mass comment says “column 4,” but body mass is index <strong>3</strong> in the four-column array <code>P</code>.</li>
+<li>Both scaling methods are affected by outliers. Calling z-score robust, or calling it a z-test, would be misleading.</li>
+<li>The tutorial's <code>normalize</code> function uses <code>(x - mean)/(max - min)</code>. That is mean-centred range scaling, not either of the assignment's two formulas. Its broad exception catches the text column and returns <code>None</code>, which is then assigned to that column. Select numerical columns explicitly instead.</li>
+<li>The tutorial also contains later regression and SVM snippets. They are not part of the Week 5 lecture outline; the main guide focuses on the Week 5 topics and Assignment 1.</li>
+</ul>
+<h2 id="16-coding-practice-attempt-before-opening-the-answers">16. Coding practice: attempt before opening the answers</h2>
+<h3>Problem A: centre every row</h3>
+<p>Given <code>X = np.array([[1., 3.], [2., 6.], [4., 8.]])</code>, subtract each row's own mean without a Python loop. Preserve shape <code>(3, 2)</code>.</p>
+<details>
+<summary>Solution and reasoning</summary>
+
+<pre><code class="language-python">X = np.array([[1., 3.], [2., 6.], [4., 8.]])
+result = X - X.mean(axis=1, keepdims=True)
+print(result) # [[-1. 1.], [-2. 2.], [-2. 2.]]
+</code></pre>
+<p>The row means have shape <code>(3, 1)</code>, which broadcasts across two columns.</p>
+</details>
+
+<h3>Problem B: impute, scale, verify</h3>
+<p>For <code>X = np.array([[1., 10.], [np.nan, 20.], [5., np.nan]])</code>, fill NaNs with column medians, then min–max scale. Preserve X and handle constant columns.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">X = np.array([[1., 10.], [np.nan, 20.], [5., np.nan]])
+medians = np.nanmedian(X, axis=0)
+imputed = np.where(np.isnan(X), medians, X)
+span = np.ptp(imputed, axis=0)
+scaled = (imputed - imputed.min(axis=0)) / np.where(span == 0, 1, span)
+assert not np.isnan(scaled).any()
+assert np.isnan(X).sum() == 2
+print(scaled) # [[0. 0.], [.5 1.], [1. .5]]
+</code></pre>
+</details>
+
+<h3>Problem C: count incomplete rows and retain labels</h3>
+<p>Given <code>X = np.array([[1., 2.], [np.nan, 3.], [4., 5.]])</code> and <code>labels = np.array([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;])</code>, drop incomplete rows from both arrays.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">X = np.array([[1., 2.], [np.nan, 3.], [4., 5.]])
+labels = np.array([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;])
+incomplete = np.isnan(X).any(axis=1)
+print(incomplete.sum()) # 1
+clean_X = X[~incomplete]
+clean_labels = labels[~incomplete]
+print(clean_labels) # ['A' 'C']
+</code></pre>
+<p>One shared mask preserves the association between measurements and labels.</p>
+</details>
+
+<h3>Problem D: one-hot encoding with a shape check</h3>
+<p>Encode <code>pets = np.array([&quot;dog&quot;, &quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;])</code>. Return sorted categories, codes, one-hot rows and category counts.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">pets = np.array([&quot;dog&quot;, &quot;cat&quot;, &quot;dog&quot;, &quot;bird&quot;])
+categories, codes = np.unique(pets, return_inverse=True)
+onehot = np.eye(categories.size, dtype=int)[codes]
+print(categories)          # ['bird' 'cat' 'dog']
+print(codes)               # [2 1 2 0]
+print(onehot.sum(axis=0))  # [1 1 2]
+assert onehot.shape == (4, 3)
+assert np.all(onehot.sum(axis=1) == 1)
+</code></pre>
+</details>
+
+<h3>Problem E: pandas selection and safe update</h3>
+<p>Make a DataFrame with marks <code>[40., np.nan, 80.]</code> and labels <code>a,b,c</code>. Fill the missing mark with the observed median and select marks at least 60.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">df = pd.DataFrame({&quot;mark&quot;: [40., np.nan, 80.]}, index=[&quot;a&quot;, &quot;b&quot;, &quot;c&quot;])
+df.loc[df[&quot;mark&quot;].isna(), &quot;mark&quot;] = df[&quot;mark&quot;].median()
+selected = df.loc[df[&quot;mark&quot;] &gt;= 60, [&quot;mark&quot;]]
+print(selected.index.tolist()) # ['b', 'c']
+</code></pre>
+</details>
+
+<h2 id="17-mcqs-and-output-questions">17. MCQs and output questions</h2>
+<p>Choose one answer for each. Predict shapes before calculating values.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Question</th>
+  <th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td><code>np.arange(2, 8, 2)</code> gives?</td>
+  <td>A <code>[2,4,6,8]</code>; B <code>[2,4,6]</code>; C <code>[0,2,4,6]</code>; D error</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>Shape of column means for a <code>(5,3)</code> array using <code>axis=0</code>?</td>
+  <td>A <code>(5,)</code>; B <code>(3,)</code>; C <code>(5,3)</code>; D scalar</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>(5,3)</code> plus <code>(5,)</code> gives?</td>
+  <td>A <code>(5,3)</code>; B <code>(5,5)</code>; C broadcasting error; D <code>(3,5)</code></td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>Shape of <code>(4,1)</code> plus <code>(3,)</code>?</td>
+  <td>A <code>(4,3)</code>; B <code>(4,)</code>; C <code>(3,)</code>; D error</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>If <code>a=np.array([1,2,3]); b=a[:2]; b[0]=9</code>, a becomes?</td>
+  <td>A <code>[1,2,3]</code>; B <code>[9,2,3]</code>; C <code>[9,2]</code>; D error</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>If b is instead <code>a[[0,1]]</code>, changing b changes a?</td>
+  <td>A always; B no; C only for floats; D only for negative indices</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>Correct NumPy NaN check?</td>
+  <td>A <code>x == np.nan</code>; B <code>x is np.nan</code>; C <code>np.isnan(x)</code>; D <code>x == &quot;NaN&quot;</code></td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>np.mean([1., np.nan, 3.])</code> gives?</td>
+  <td>A 2; B 4; C NaN; D 0</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td><code>np.nanmean([1., np.nan, 3.])</code> gives?</td>
+  <td>A NaN; B 2; C 4/3; D error</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td>NumPy default standard deviation divisor?</td>
+  <td>A n; B n−1; C n+1; D 1</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td>Z-score standardization guarantees which for nonconstant fitted data?</td>
+  <td>A values in <code>[0,1]</code>; B normal distribution; C mean 0 and population std 1; D no outliers</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td><code>A.shape=(3,2)</code>, <code>B.shape=(2,4)</code>: shape of <code>A @ B</code>?</td>
+  <td>A <code>(2,2)</code>; B <code>(3,4)</code>; C <code>(3,2)</code>; D error</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td>In general, <code>A * B</code> for NumPy arrays means?</td>
+  <td>A matrix multiplication; B dot product; C elementwise multiplication; D cross product</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td>Four numerical columns + species with three categories gives how many columns?</td>
+  <td>A 4; B 7; C 12; D 3</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td>pandas <code>s1+s2</code> aligns by?</td>
+  <td>A insertion position only; B label; C magnitude; D dtype</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td><code>df.iloc[0:2]</code> selects how many rows, if at least two exist?</td>
+  <td>A 1; B 2; C 3; D depends on labels</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td>Best reason to avoid ordinary label codes for nominal predictors?</td>
+  <td>A cannot store strings; B codes may imply false order/distance; C always slower; D categories disappear</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td>Does <code>np.empty((2,2))</code> guarantee zeros?</td>
+  <td>A yes; B no; C only floats; D only integers</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td>If there are 8 missing cells in 2 rows, <code>isnan(X).any(axis=1).sum()</code> gives?</td>
+  <td>A 8; B 2; C number of columns; D 0</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td>For <code>[1,1,2,2]</code>, the assignment's smallest tied mode is?</td>
+  <td>A 1; B 2; C 1.5; D NaN</td>
+</tr>
+</tbody>
+</table></div>
+<details>
+<summary>Answers with short explanations</summary>
+
+<ol>
+<li><strong>B</strong> — stop is excluded.</li>
+<li><strong>B</strong> — reduce rows and retain three columns.</li>
+<li><strong>C</strong> — rightmost dimensions 3 and 5 clash.</li>
+<li><strong>A</strong> — <code>(4,1)</code> and <code>(1,3)</code> combine to <code>(4,3)</code>.</li>
+<li><strong>B</strong> — basic slicing shares the data.</li>
+<li><strong>B</strong> — the retrieved fancy-indexed array is a copy.</li>
+<li><strong>C</strong> — NaN does not equal itself.</li>
+<li><strong>C</strong> — ordinary mean propagates NaN.</li>
+<li><strong>B</strong> — sum 4 divided by two observed values.</li>
+<li><strong>A</strong> — NumPy defaults to <code>ddof=0</code>.</li>
+<li><strong>C</strong> — centre and spread change; the distribution need not become normal.</li>
+<li><strong>B</strong> — inside dimensions match, outside dimensions remain.</li>
+<li><strong>C</strong> — use <code>@</code> for matrix multiplication.</li>
+<li><strong>B</strong> — add the feature counts, 4 + 3.</li>
+<li><strong>B</strong> — matching labels are paired.</li>
+<li><strong>B</strong> — positions 0 and 1.</li>
+<li><strong>B</strong> — category identifiers are not measurements.</li>
+<li><strong>B</strong> — its contents are uninitialized.</li>
+<li><strong>B</strong> — <code>any</code> reduces cells to one flag per row.</li>
+<li><strong>A</strong> — both tie, so choose the smaller value.</li>
+</ol>
+</details>
+
+<h2 id="18-last-revision-what-to-remember-under-exam-pressure">18. Last revision: what to remember under exam pressure</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>If you see…</th>
+  <th>Think…</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>axis=0</code> on a table</td>
+  <td>Collapse rows; get one result per column</td>
+</tr>
+<tr>
+  <td><code>axis=1</code> on a table</td>
+  <td>Collapse columns; get one result per row</td>
+</tr>
+<tr>
+  <td>A broadcasting problem</td>
+  <td>Write shapes, compare right to left</td>
+</tr>
+<tr>
+  <td><code>*</code> versus <code>@</code></td>
+  <td>Matching elements versus row-meets-column</td>
+</tr>
+<tr>
+  <td>A basic NumPy slice</td>
+  <td>Shared data; use <code>.copy()</code> for independence</td>
+</tr>
+<tr>
+  <td>An integer/boolean selection</td>
+  <td>Retrieved values are a copy</td>
+</tr>
+<tr>
+  <td>NaN</td>
+  <td><code>isnan</code>, <code>nanmean</code>, explicit missing-value policy</td>
+</tr>
+<tr>
+  <td>Min–max</td>
+  <td>Subtract minimum, divide by range</td>
+</tr>
+<tr>
+  <td>Z-score</td>
+  <td>Subtract mean, divide by std</td>
+</tr>
+<tr>
+  <td><code>np.unique(..., return_inverse=True)</code></td>
+  <td>Categories plus a code for each original row</td>
+</tr>
+<tr>
+  <td>One-hot shape</td>
+  <td>Rows unchanged; columns added per category</td>
+</tr>
+<tr>
+  <td>pandas arithmetic</td>
+  <td>Labels align before arithmetic</td>
+</tr>
+<tr>
+  <td><code>loc</code> / <code>iloc</code></td>
+  <td>Labels / positions</td>
+</tr>
+</tbody>
+</table></div>
+<p>For a coding question, write the input and output shapes first. Identify whether there are NaNs. Choose the reduction axis. Preserve the original if another task needs it. Check one tiny row by hand, then check the result with <code>shape</code>, <code>isnan</code>, <code>allclose</code> or category counts. A short explanation of these choices can earn marks even when the code needs a small fix.</p>
+<p>Suggested three-pass revision: first understand the worked examples; second solve the five coding problems without looking; third answer the MCQs and explain why each wrong option is wrong. Spend extra time on the answers you got right only by guessing.</p>
+<h2 id="19-source-and-verification-notes">19. Source and verification notes</h2>
+<p>Primary course materials read for this guide:</p>
+<ul>
+<li><code>Lectures/Week 5/data_analysis_101.ipynb</code></li>
+<li><code>Lectures/Week 5/data_analysis_101_post_lecture.ipynb</code></li>
+<li><code>Lectures/Week 5/Data_Analysis_with_Pandas.ipynb</code></li>
+<li><code>Lectures/Week 5/wine+quality.zip</code></li>
+<li><code>Tutorial/Week 5/By Sir Assignment-1_InClass.ipynb</code></li>
+<li><code>Assignment/DA5301W-Assignment-1/DA5301W-Assignment-1-InClass.pdf</code></li>
+<li><code>Assignment/DA5301W-Assignment-1/DA5301W-Assignment-1-Takehome.pdf</code></li>
+</ul>
+<p>The pandas notebook is an outline, so this guide supplies beginner examples for its listed topics. Constant-column guards, leakage, unseen categories and correlation limitations are supporting exam-relevant extensions. Recorded Penguins counts above come from the supplied tutorial output; the actual Penguins and Titanic CSVs are not bundled with those materials.</p>
+<p>Official reference pages checked for broadcasting, views/copies, std defaults, cumulative product and pandas indexing/Copy-on-Write are listed as plain reference paths below. Prefix with <code>https://</code> if opening them in a browser:</p>
+<pre><code class="language-text">numpy.org/doc/stable/user/basics.broadcasting.html
+numpy.org/doc/2.3/user/basics.copies.html
+numpy.org/doc/stable/reference/generated/numpy.std.html
+numpy.org/doc/stable/reference/generated/numpy.cumprod.html
+numpy.org/doc/2.1/reference/generated/numpy.cumulative_prod.html
+pandas.pydata.org/pandas-docs/stable/user_guide/indexing.html
+pandas.pydata.org/pandas-docs/stable/user_guide/copy_on_write.html
+</code></pre>
+</main>
+</div>
+<script>
+const answers = [...document.querySelectorAll('details')];
+const toggle = document.getElementById('answers');
+toggle.addEventListener('click', () => {
+  const open = answers.some(item => !item.open);
+  answers.forEach(item => item.open = open);
+  toggle.textContent = open ? 'Collapse all answers' : 'Expand all answers';
+});
+document.getElementById('print').addEventListener('click', () => window.print());
+let states;
+window.addEventListener('beforeprint', () => { states = answers.map(item => item.open); answers.forEach(item => item.open = true); });
+window.addEventListener('afterprint', () => { if(states) answers.forEach((item,index) => item.open = states[index]); });
+</script>
+</body>
+</html>

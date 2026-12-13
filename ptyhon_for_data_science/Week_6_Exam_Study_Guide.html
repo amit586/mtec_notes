@@ -1,0 +1,1743 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Week 6 MTech exam guide: graphs, BFS, DFS, heapsort, complexity, Dijkstra, A-star and simulated annealing.">
+<title>Week 6 Exam Study Guide</title><style>
+:root { color-scheme: light; --ink:#243247; --muted:#58677a; --accent:#176c70; --line:#dbe3eb; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:#f3f6fa; color:var(--ink); font:17px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.layout { max-width:1500px; margin:auto; display:grid; grid-template-columns:285px minmax(0,1fr); gap:30px; padding:30px; }
+nav { position:sticky; top:24px; max-height:calc(100vh - 48px); overflow:auto; align-self:start; font-size:14px; padding:18px; background:white; border:1px solid var(--line); border-radius:12px; }
+nav strong { display:block; font-size:18px; margin-bottom:10px; }
+nav ol { list-style:none; padding:0; margin:0; }
+nav li { margin:8px 0; line-height:1.5; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+a:focus-visible,summary:focus-visible,button:focus-visible { outline:3px solid #176c70; outline-offset:3px; }
+main { min-width:0; background:white; padding:38px 48px; border:1px solid var(--line); border-radius:12px; }
+h1 { font-size:2.1rem; line-height:1.25; margin-top:0; color:#153c51; }
+h2 { font-size:1.5rem; line-height:1.4; margin-top:2.6rem; padding-top:1rem; border-top:1px solid var(--line); scroll-margin-top:24px; }
+h3 { font-size:1.15rem; margin-top:1.7rem; }
+p { margin:1em 0; }
+li { margin:6px 0; }
+code { font-family:Consolas,"Courier New",monospace; font-size:.88em; background:#eef3f7; padding:2px 5px; border-radius:4px; overflow-wrap:anywhere; }
+pre { background:#122638; color:#edf3fa; padding:18px 20px; border-radius:9px; overflow:auto; line-height:1.6; tab-size:4; }
+pre code { background:none; color:inherit; padding:0; border-radius:0; overflow-wrap:normal; }
+.table-scroll { overflow-x:auto; margin:20px 0; }
+table { border-collapse:collapse; width:100%; font-size:.93em; }
+th,td { border:1px solid var(--line); padding:10px 13px; text-align:left; vertical-align:top; }
+th { background:#eaf4f4; color:#154f54; }
+tr:nth-child(even) td { background:#fafcfe; }
+details { border:1px solid #c7dddd; border-radius:9px; background:#f6fbfb; padding:14px 18px; margin:20px 0; }
+summary { cursor:pointer; font-weight:650; color:#155c61; }
+blockquote { border-left:4px solid var(--accent); padding-left:18px; color:var(--muted); }
+.toolbar { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:25px; }
+button { background:#176c70; color:white; border:0; border-radius:7px; padding:10px 15px; cursor:pointer; font:inherit; font-size:14px; }
+button:hover { background:#115255; }
+@media(max-width:1000px) { .layout { grid-template-columns:1fr; padding:16px; gap:16px; } nav { position:static; max-height:260px; } main { padding:25px; } }
+@media(max-width:600px) { body { font-size:16px; } main { padding:20px 16px; } h1 { font-size:1.65rem; } h2 { font-size:1.3rem; } }
+@media print { @page { margin:16mm; } body { background:white; font-size:10pt; } .layout { display:block; padding:0; } nav,.toolbar { display:none; } main { border:0; padding:0; } h2 { break-after:avoid; } pre { background:#f3f5f7; color:#111; white-space:pre-wrap; overflow-wrap:anywhere; break-inside:avoid; border:1px solid #ddd; } .table-scroll { overflow:visible; } table { font-size:9pt; } tr { break-inside:avoid; } details { background:white; } }
+</style><style id="week6-graph-style">
+.graph-output { margin:24px 0; padding:18px; border:1px solid #ccdce6; border-radius:12px; background:#fcfefe; }
+.graph-output figcaption strong { font-size:1.05rem; color:#153c51; }
+.graph-output figcaption p { margin:7px 0 12px; font-size:.9em; color:#526276; }
+.graph-output svg { display:block; width:100%; max-height:460px; background:white; border-radius:8px; }
+.graph-node { fill:#e5edf6; stroke:#49627b; stroke-width:2; }
+.graph-node.source { fill:#c9efdb; stroke:#23754c; }
+.graph-node.goal { fill:#e6d7f6; stroke:#7341a0; }
+.graph-node.expanded { stroke:#c34f15; stroke-width:4; }
+.graph-node.current { fill:#ffe1a8; stroke:#9a470c; stroke-width:5; }
+.node-label { fill:#173448; font:600 15px system-ui,sans-serif; pointer-events:none; }
+.edge-label { fill:#273c4d; font:600 15px system-ui,sans-serif; }
+.visit-label { fill:#65758a; font:12px system-ui,sans-serif; }
+.graph-result { margin:8px 0; font-size:.9em; }
+.graph-legend { font-size:.8em; color:#526276; margin:10px 0; }
+.graph-controls { display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:12px; }
+.graph-controls output { flex-basis:100%; font-size:.9em; }
+@media print { .graph-output { break-inside:avoid; padding:8px; } .graph-output svg { max-height:300px; } .graph-controls { display:none; } }
+</style>
+</head><body><div class="layout">
+<nav aria-label="Contents"><strong>Week 6 contents</strong><ol><li><a href="#1-how-to-use-these-notes">1. How to use these notes</a></li><li><a href="#2-a-graph-is-a-model-of-relationships">2. A graph is a model of relationships</a></li><li><a href="#3-graph-types-and-properties">3. Graph types and properties</a></li><li><a href="#4-adjacency-matrix-versus-adjacency-list">4. Adjacency matrix versus adjacency list</a></li><li><a href="#5-hypergraphs-one-relationship-can-involve-several-nodes">5. Hypergraphs: one relationship can involve several nodes</a></li><li><a href="#6-networkx-basics-and-graph-visualization">6. NetworkX basics and graph visualization</a></li><li><a href="#7-search-foundations-frontier-visited-and-parent">7. Search foundations: frontier, visited and parent</a></li><li><a href="#8-bfs-explore-by-layers-with-a-queue">8. BFS: explore by layers with a queue</a></li><li><a href="#9-dfs-follow-a-branch-with-a-stack">9. DFS: follow a branch with a stack</a></li><li><a href="#10-heaps-and-heapsort">10. Heaps and heapsort</a></li><li><a href="#11-complexity-bounds-cases-and-space">11. Complexity: bounds, cases and space</a></li><li><a href="#12-dijkstra-extension-cheapest-accumulated-cost">12. Dijkstra extension: cheapest accumulated cost</a></li><li><a href="#13-a-extension-cost-so-far-plus-estimated-cost-remaining">13. A* extension: cost so far plus estimated cost remaining</a></li><li><a href="#14-social-network-assignment-jaccard-weights-and-heuristic">14. Social-network assignment: Jaccard weights and heuristic</a></li><li><a href="#15-algorithm-categories-and-simulated-annealing">15. Algorithm categories and simulated annealing</a></li><li><a href="#16-assignment-checklist-and-material-specific-pitfalls">16. Assignment checklist and material-specific pitfalls</a></li><li><a href="#17-coding-practice-try-before-opening-solutions">17. Coding practice: try before opening solutions</a></li><li><a href="#18-mcqs-and-output-questions">18. MCQs and output questions</a></li><li><a href="#19-quick-revision-and-a-practical-study-plan">19. Quick revision and a practical study plan</a></li><li><a href="#20-sources-and-scope">20. Sources and scope</a></li></ol></nav>
+<main><div class="toolbar"><button id="answers" type="button">Expand all answers</button><button id="print" type="button">Print / Save as PDF</button></div><h1>Week 6: Graphs, search, sorting and complexity</h1>
+<p>Beginner-friendly MTech exam notes with worked examples, complete small implementations, coding practice, MCQs and memory tips.</p>
+<h2 id="1-how-to-use-these-notes">1. How to use these notes</h2>
+<p>The Week 6 lecture notebooks introduce graph representations, graph types, BFS, heapsort, time/space complexity, algorithm categories and simulated annealing. The post-lecture notebook mainly demonstrates reading and drawing graphs; several algorithm topics appear only as headings. These notes fill in those explanations.</p>
+<p>Assignment 2 supplies related <strong>extensions</strong>: DFS and Dijkstra in class, and A* with Jaccard-based social-network weights at home. Study them after the lecture foundations. Their presence here reflects the supplied assignments, rather than a claim that all were taught during Week 6.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Study order</th>
+  <th>What to learn</th>
+  <th>What you should be able to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>First</td>
+  <td>Nodes, edges, direction, representations</td>
+  <td>Turn a small picture or file into a graph</td>
+</tr>
+<tr>
+  <td>Second</td>
+  <td>BFS, DFS, parents, visited nodes</td>
+  <td>Trace execution and reconstruct a path</td>
+</tr>
+<tr>
+  <td>Third</td>
+  <td>Heaps and heapsort</td>
+  <td>Explain the heap property and write a sort</td>
+</tr>
+<tr>
+  <td>Fourth</td>
+  <td>Complexity</td>
+  <td>State bounds with the right assumptions</td>
+</tr>
+<tr>
+  <td>Fifth</td>
+  <td>Dijkstra and A* extensions</td>
+  <td>Distinguish shortest hops from cheapest cost</td>
+</tr>
+<tr>
+  <td>Last</td>
+  <td>Simulated annealing and practice</td>
+  <td>Explain probabilistic choices and solve output questions</td>
+</tr>
+</tbody>
+</table></div>
+<p>Run examples from top to bottom in a fresh notebook. The file-loading examples assume the working directory is <code>Lectures/Week 6</code>. Hide the output comments first and predict the result.</p>
+<h2 id="2-a-graph-is-a-model-of-relationships">2. A graph is a model of relationships</h2>
+<p>A <strong>node</strong>, also called a vertex, represents an object. An <strong>edge</strong> represents a relationship between two objects. A road graph has intersections as nodes and road segments as edges. A friendship graph has people as nodes and friendships as edges.</p>
+<p>We write <code>G = (V, E)</code>, where V is the node set and E is the edge set. In complexity expressions below, <code>V</code> and <code>E</code> also mean their counts when context is clear.</p>
+<pre><code class="language-text">0 ---- 1 ---- 3 ---- 5
+|            |
+2 -----------4
+</code></pre>
+<p>We will use this undirected graph for BFS and DFS:</p>
+<pre><code class="language-python">graph = {
+    0: [1, 2],
+    1: [0, 3],
+    2: [0, 4],
+    3: [1, 4, 5],
+    4: [2, 3],
+    5: [3],
+}
+print(len(graph))  # 6 nodes
+print(sum(len(neighbors) for neighbors in graph.values()) // 2) # 6 edges
+</code></pre>
+<p>The picture and dictionary describe the same edges. An undirected edge appears in two neighbor lists, so dividing the total list lengths by two gives the edge count for this loop-free graph.</p>
+<p>The <strong>degree</strong> of a node is the number of incident edges. Node 3 has degree 3. For a loop-free undirected graph, the sum of all degrees is <code>2E</code>: every edge contributes at both ends. Directed graphs have separate in-degree and out-degree; each of their sums is E.</p>
+<p><strong>Memory tip:</strong> nodes are things; edges are connections; weights are connection costs.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-1">
+<figcaption><strong>Output: the six-node example graph</strong><p>6 nodes and 6 undirected edges. Node 3 has three neighbors. Each line is one edge.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-1-title graph-output-1-desc">
+<title id="graph-output-1-title">Output: the six-node example graph</title>
+<desc id="graph-output-1-desc">6 nodes and 6 undirected edges. Node 3 has three neighbors. Each line is one edge. Nodes: [0, 1, 2, 3, 4, 5]. Edges: [(0, 1), (0, 2), (1, 3), (2, 4), (3, 4), (3, 5)].</desc>
+<defs><marker id="graph-output-1-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 60.0 Q 160.0 60.0 226.0 60.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 65.0 84.0 Q 65.0 200.0 65.0 311.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 279.0 60.0 Q 350.0 60.0 416.0 60.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 89.0 340.0 Q 255.0 340.0 416.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 445.0 84.0 Q 445.0 200.0 445.0 311.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 469.0 60.0 Q 540.0 60.0 606.0 60.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<circle cx="65.0" cy="60.0" r="23" class="graph-node ordinary" data-node="0"/><text x="65.0" y="65.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="255.0" cy="60.0" r="23" class="graph-node ordinary" data-node="1"/><text x="255.0" y="65.0" text-anchor="middle" class="node-label">1</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node ordinary" data-node="2"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">2</text>
+<circle cx="445.0" cy="60.0" r="23" class="graph-node ordinary" data-node="3"/><text x="445.0" y="65.0" text-anchor="middle" class="node-label">3</text>
+<circle cx="445.0" cy="340.0" r="23" class="graph-node ordinary" data-node="4"/><text x="445.0" y="345.0" text-anchor="middle" class="node-label">4</text>
+<circle cx="635.0" cy="60.0" r="23" class="graph-node ordinary" data-node="5"/><text x="635.0" y="65.0" text-anchor="middle" class="node-label">5</text>
+</svg>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="3-graph-types-and-properties">3. Graph types and properties</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Term</th>
+  <th>Plain meaning</th>
+  <th>Small example / exam detail</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Undirected</td>
+  <td>Connection works both ways</td>
+  <td>A friendship between A and B</td>
+</tr>
+<tr>
+  <td>Directed</td>
+  <td>Each edge has an orientation</td>
+  <td>A follows B; B need not follow A</td>
+</tr>
+<tr>
+  <td>Weighted</td>
+  <td>Edges carry costs</td>
+  <td>Road length 3.5 km</td>
+</tr>
+<tr>
+  <td>Unweighted</td>
+  <td>Edges are treated equally</td>
+  <td>Count the number of friendships in a referral chain</td>
+</tr>
+<tr>
+  <td>Path</td>
+  <td>A sequence of linked nodes, with no repeated vertices in a simple path</td>
+  <td><code>[0,1,3,5]</code> has 3 edges</td>
+</tr>
+<tr>
+  <td>Cycle</td>
+  <td>A route returns to its start without repeating other vertices</td>
+  <td><code>0 → 1 → 3 → 4 → 2 → 0</code></td>
+</tr>
+<tr>
+  <td>Acyclic</td>
+  <td>No cycle</td>
+  <td>A tree; a directed acyclic graph (DAG)</td>
+</tr>
+<tr>
+  <td>Connected</td>
+  <td>Every pair is reachable in an undirected graph</td>
+  <td>One piece rather than separate islands</td>
+</tr>
+<tr>
+  <td>Component</td>
+  <td>A maximal connected group</td>
+  <td>A separate road network with no link to the rest</td>
+</tr>
+<tr>
+  <td>Clique</td>
+  <td>Every pair in the selected group is connected</td>
+  <td>A 3-node clique is a triangle</td>
+</tr>
+<tr>
+  <td>Sparse</td>
+  <td>Relatively few of the possible edges exist</td>
+  <td>A chain has only V−1 edges</td>
+</tr>
+<tr>
+  <td>Dense</td>
+  <td>A large fraction of possible edges exists</td>
+  <td>A graph close to complete</td>
+</tr>
+</tbody>
+</table></div>
+<p>A tree is connected and acyclic; a tree with V nodes has V−1 edges. A forest is an acyclic undirected graph that may have multiple components. A DAG need not be connected. Direction and cyclicity are separate properties: an undirected graph can have cycles too.</p>
+<p>A simple undirected graph without self-loops has at most <code>V(V−1)/2</code> edges. A simple directed graph without self-loops has at most <code>V(V−1)</code> edges. A k-node clique contains <code>k(k−1)/2</code> undirected edges.</p>
+<p>For directed graphs, distinguish <strong>strong connectivity</strong> (both directions are reachable following arrows) from <strong>weak connectivity</strong> (connected after ignoring direction). The road assignment uses an undirected graph and ordinary connected components.</p>
+<p><strong>Often missed:</strong> <code>0→1</code> and <code>1→0</code> form a directed two-edge cycle. In a simple undirected graph, walking across one edge and straight back is not considered a simple cycle.</p>
+<h2 id="4-adjacency-matrix-versus-adjacency-list">4. Adjacency matrix versus adjacency list</h2>
+<p>Consider the undirected edges <code>(0,1)</code> and <code>(1,2)</code>:</p>
+<pre><code class="language-text">Matrix:              List:
+     0 1 2           0: [1]
+0    0 1 0           1: [0, 2]
+1    1 0 1           2: [1]
+2    0 1 0
+</code></pre>
+<p><code>matrix[u][v] = 1</code> means an edge from u to v. A weighted matrix can store a cost instead. If zero-weight edges are valid, zero cannot also unambiguously mean “no edge”; use a separate mask or a suitable sentinel.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Operation / storage</th>
+  <th>Adjacency matrix</th>
+  <th>Adjacency list</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Space</td>
+  <td>Θ(V²)</td>
+  <td>Θ(V+E)</td>
+</tr>
+<tr>
+  <td>Check whether u connects to v</td>
+  <td>O(1)</td>
+  <td>O(degree(u)) for a list; average O(1) for a set</td>
+</tr>
+<tr>
+  <td>Iterate neighbors of u</td>
+  <td>O(V), scan the row</td>
+  <td>O(degree(u))</td>
+</tr>
+<tr>
+  <td>BFS/DFS over the reachable graph</td>
+  <td>O(V²) worst case</td>
+  <td>O(V+E) with ordinary constant-time bookkeeping</td>
+</tr>
+<tr>
+  <td>Typical preference</td>
+  <td>Dense graphs; many edge checks</td>
+  <td>Sparse graphs; frequent neighbor traversal</td>
+</tr>
+</tbody>
+</table></div>
+<p>Lists for an undirected graph store each edge twice; this constant factor does not change the asymptotic bound. A label-to-position mapping is needed if matrix nodes are strings or noncontiguous IDs.</p>
+<h3>Read the supplied small adjacency-list file</h3>
+<p>Each line represents a source node by line number. A blank line means that node has no outgoing neighbors; it must not disappear.</p>
+<pre><code class="language-python">from pathlib import Path
+
+lines = Path(&quot;graph_small_adj_list.txt&quot;).read_text().splitlines()
+adj = {u: [int(v) for v in line.split()] for u, line in enumerate(lines)}
+print(adj)
+# {0: [1, 3], 1: [2, 3], 2: [], 3: [2], 4: [1], 5: [2, 4]}
+print(sum(map(len, adj.values()))) # 8 directed edges
+</code></pre>
+<p>Use <code>.split()</code> to handle repeated spaces and blank lines. <code>.split(' ')</code> can produce empty tokens. Here, the file describes outgoing neighbors; do not add reverse edges unless the graph is meant to be undirected.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-2">
+<figcaption><strong>Output: graph_small_adj_list.txt</strong><p>6 nodes and 8 directed edges. Arrows follow the outgoing-neighbor lists; node 2 has no outgoing edges.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-2-title graph-output-2-desc">
+<title id="graph-output-2-title">Output: graph_small_adj_list.txt</title>
+<desc id="graph-output-2-desc">6 nodes and 8 directed edges. Arrows follow the outgoing-neighbor lists; node 2 has no outgoing edges. Nodes: [0, 1, 2, 3, 4, 5]. Edges: [(0, 1), (0, 3), (1, 2), (1, 3), (3, 2), (4, 1), (5, 2), (5, 4)].</desc>
+<defs><marker id="graph-output-2-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 208.2 81.6 Q 232.1 130.4 253.8 174.8" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<path d="M 179.7 76.0 Q 131.3 119.3 86.6 159.3" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<path d="M 260.2 224.0 Q 247.6 270.4 236.2 312.0" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<path d="M 242.7 198.2 Q 165.8 189.7 93.8 181.8" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<path d="M 82.1 195.5 Q 146.8 259.3 207.9 319.6" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<path d="M 611.5 127.5 Q 450.8 161.7 294.9 194.8" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<path d="M 470.9 169.8 Q 359.6 248.0 252.3 323.3" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<path d="M 513.9 150.5 Q 562.8 139.2 606.7 129.1" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-2-arrow)"/>
+<circle cx="197.6" cy="60.0" r="23" class="graph-node ordinary" data-node="0"/><text x="197.6" y="65.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="266.5" cy="200.8" r="23" class="graph-node ordinary" data-node="1"/><text x="266.5" y="205.8" text-anchor="middle" class="node-label">1</text>
+<circle cx="228.6" cy="340.0" r="23" class="graph-node ordinary" data-node="2"/><text x="228.6" y="345.0" text-anchor="middle" class="node-label">2</text>
+<circle cx="65.0" cy="178.6" r="23" class="graph-node ordinary" data-node="3"/><text x="65.0" y="183.6" text-anchor="middle" class="node-label">3</text>
+<circle cx="635.0" cy="122.5" r="23" class="graph-node ordinary" data-node="4"/><text x="635.0" y="127.5" text-anchor="middle" class="node-label">4</text>
+<circle cx="490.5" cy="156.0" r="23" class="graph-node ordinary" data-node="5"/><text x="490.5" y="161.0" text-anchor="middle" class="node-label">5</text>
+</svg>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h3>Read the supplied matrix and preserve every node</h3>
+<pre><code class="language-python">import numpy as np
+import networkx as nx
+
+matrix = np.loadtxt(&quot;graph_small_adj_matrix.txt&quot;, dtype=int)
+G = nx.DiGraph()
+G.add_nodes_from(range(matrix.shape[0]))
+rows, cols = np.nonzero(matrix)
+G.add_edges_from(zip(rows.tolist(), cols.tolist()))
+print(matrix.shape)       # (6, 6)
+print(G.number_of_edges())# 16 directed edges
+print(np.array_equal(matrix, matrix.T)) # True
+</code></pre>
+<p>The supplied matrix is symmetric. Its ones correspond to <strong>8 undirected edges</strong>, or <strong>16 directed arcs</strong> if loaded into a <code>DiGraph</code> as in the notebook. The supplied adjacency-list file is a different graph; do not assume two formats in the folder encode identical connections.</p>
+<p>Adding all nodes first preserves isolated vertices. The notebook's matrix loader adds only edge endpoints, which would lose isolated nodes in a different dataset.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-3">
+<figcaption><strong>Output: matrix loaded as a directed graph</strong><p>6 nodes and 16 arcs. The matrix is symmetric, so each connection has arrows in both directions.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-3-title graph-output-3-desc">
+<title id="graph-output-3-title">Output: matrix loaded as a directed graph</title>
+<desc id="graph-output-3-desc">6 nodes and 16 arcs. The matrix is symmetric, so each connection has arrows in both directions. Nodes: [0, 1, 2, 3, 4, 5]. Edges: [(0, 3), (1, 2), (1, 4), (1, 5), (2, 1), (2, 3), (2, 4), (2, 5), (3, 0), (3, 2), (3, 4), (4, 1), (4, 2), (4, 3), (5, 1), (5, 2)].</desc>
+<defs><marker id="graph-output-3-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 86.7 70.3 Q 152.5 123.6 231.0 138.5" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 611.2 292.5 Q 465.2 253.3 318.9 254.4" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 631.1 272.0 Q 647.8 250.2 625.8 239.9" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 611.2 298.6 Q 456.5 298.0 311.7 336.4" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 314.0 253.8 Q 460.0 293.0 606.2 291.9" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 282.6 227.9 Q 292.7 194.5 266.3 178.5" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 314.0 247.8 Q 458.0 250.8 592.3 214.7" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 288.2 274.6 Q 266.6 293.7 285.3 311.1" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 235.5 140.7 Q 169.6 87.4 91.2 72.4" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 264.7 173.7 Q 254.7 207.1 281.1 223.1" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 280.9 154.9 Q 435.9 200.8 592.5 206.5" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 625.0 235.0 Q 608.3 256.7 630.3 267.0" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 597.3 214.1 Q 453.3 211.1 319.0 247.2" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 597.5 207.4 Q 442.4 161.4 285.8 155.7" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 306.7 337.0 Q 461.5 337.7 606.2 299.3" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<path d="M 284.9 316.1 Q 306.5 297.0 287.8 279.6" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-3-arrow)"/>
+<circle cx="65.0" cy="60.0" r="23" class="graph-node ordinary" data-node="0"/><text x="65.0" y="65.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="635.0" cy="295.6" r="23" class="graph-node ordinary" data-node="1"/><text x="635.0" y="300.6" text-anchor="middle" class="node-label">1</text>
+<circle cx="290.2" cy="250.7" r="23" class="graph-node ordinary" data-node="2"/><text x="290.2" y="255.7" text-anchor="middle" class="node-label">2</text>
+<circle cx="257.2" cy="150.9" r="23" class="graph-node ordinary" data-node="3"/><text x="257.2" y="155.9" text-anchor="middle" class="node-label">3</text>
+<circle cx="621.1" cy="211.3" r="23" class="graph-node ordinary" data-node="4"/><text x="621.1" y="216.3" text-anchor="middle" class="node-label">4</text>
+<circle cx="282.9" cy="340.0" r="23" class="graph-node ordinary" data-node="5"/><text x="282.9" y="345.0" text-anchor="middle" class="node-label">5</text>
+</svg>
+</figure><figure class="graph-output" id="graph-output-4">
+<figcaption><strong>Same matrix viewed as an undirected graph</strong><p>The reciprocal arcs become 8 undirected edges. This is a different graph from the adjacency-list file.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-4-title graph-output-4-desc">
+<title id="graph-output-4-title">Same matrix viewed as an undirected graph</title>
+<desc id="graph-output-4-desc">The reciprocal arcs become 8 undirected edges. This is a different graph from the adjacency-list file. Nodes: [0, 1, 2, 3, 4, 5]. Edges: [(0, 3), (1, 2), (1, 4), (1, 5), (2, 3), (2, 4), (2, 5), (3, 4)].</desc>
+<defs><marker id="graph-output-4-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 86.7 70.3 Q 161.1 105.5 231.0 138.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 611.2 292.5 Q 462.6 273.2 318.9 254.4" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 631.1 272.0 Q 628.1 253.5 625.8 239.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 611.2 298.6 Q 459.0 317.8 311.7 336.4" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 282.6 227.9 Q 273.7 200.8 266.3 178.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 314.0 247.8 Q 455.7 231.0 592.3 214.7" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 288.2 274.6 Q 286.5 295.3 285.3 311.1" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 280.9 154.9 Q 439.2 181.1 592.5 206.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<circle cx="65.0" cy="60.0" r="23" class="graph-node ordinary" data-node="0"/><text x="65.0" y="65.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="635.0" cy="295.6" r="23" class="graph-node ordinary" data-node="1"/><text x="635.0" y="300.6" text-anchor="middle" class="node-label">1</text>
+<circle cx="290.2" cy="250.7" r="23" class="graph-node ordinary" data-node="2"/><text x="290.2" y="255.7" text-anchor="middle" class="node-label">2</text>
+<circle cx="257.2" cy="150.9" r="23" class="graph-node ordinary" data-node="3"/><text x="257.2" y="155.9" text-anchor="middle" class="node-label">3</text>
+<circle cx="621.1" cy="211.3" r="23" class="graph-node ordinary" data-node="4"/><text x="621.1" y="216.3" text-anchor="middle" class="node-label">4</text>
+<circle cx="282.9" cy="340.0" r="23" class="graph-node ordinary" data-node="5"/><text x="282.9" y="345.0" text-anchor="middle" class="node-label">5</text>
+</svg>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="5-hypergraphs-one-relationship-can-involve-several-nodes">5. Hypergraphs: one relationship can involve several nodes</h2>
+<p>An ordinary edge connects two nodes. A <strong>hyperedge</strong> can connect a whole set, such as the people in one group chat: <code>{0,2,4,5}</code>.</p>
+<pre><code class="language-python">from itertools import combinations
+
+hyperedge = [0, 2, 4, 5]
+pairs = list(combinations(hyperedge, 2))
+print(pairs) # [(0,2), (0,4), (0,5), (2,4), (2,5), (4,5)]
+</code></pre>
+<p>The lecture draws a hypergraph by connecting every pair within each hyperedge. This <strong>clique expansion</strong> creates an ordinary graph for visualization. A k-node hyperedge contributes up to <code>k(k−1)/2</code> pairs.</p>
+<pre><code class="language-python">from pathlib import Path
+from itertools import combinations
+import networkx as nx
+
+hyperedges = [list(map(int, line.split()))
+              for line in Path(&quot;graph_small_hyprgraph.txt&quot;).read_text().splitlines()]
+expanded = nx.Graph()
+for edge in hyperedges:
+    expanded.add_nodes_from(edge)
+    expanded.add_edges_from(combinations(edge, 2))
+print(len(hyperedges))             # 8 hyperedges
+print(expanded.number_of_nodes()) # 6
+print(expanded.number_of_edges()) # 13 unique pairwise edges
+</code></pre>
+<p>Repeated pairs merge in a simple <code>Graph</code>. The expanded graph loses which original hyperedge generated a connection. For example, a single <code>{A,B,C}</code> hyperedge and three separate pairwise hyperedges can have the same clique expansion. Keep the original hyperedge sets when that information matters.</p>
+<p>The notebook reads hypergraph labels as strings, whereas its other loaders use integers. <code>'2'</code> and <code>2</code> are different nodes in Python. Convert consistently before combining graph data.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-5">
+<figcaption><strong>Output: one four-node hyperedge expanded into a clique</strong><p>Hyperedge {0,2,4,5} produces all 6 pairs; every node connects to the other three.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-5-title graph-output-5-desc">
+<title id="graph-output-5-title">Output: one four-node hyperedge expanded into a clique</title>
+<desc id="graph-output-5-desc">Hyperedge {0,2,4,5} produces all 6 pairs; every node connects to the other three. Nodes: [0, 2, 4, 5]. Edges: [(0, 2), (0, 4), (0, 5), (2, 4), (2, 5), (4, 5)].</desc>
+<defs><marker id="graph-output-5-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 468.8 77.3 Q 543.6 154.8 614.9 228.7" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 438.0 79.4 Q 350.0 200.0 264.9 316.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 428.8 65.5 Q 258.6 105.2 93.2 143.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 611.6 255.1 Q 441.4 294.8 276.1 333.4" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 611.4 245.5 Q 350.0 200.0 93.6 155.4" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 231.2 322.7 Q 156.4 245.2 85.1 171.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<circle cx="452.1" cy="60.0" r="23" class="graph-node ordinary" data-node="0"/><text x="452.1" y="65.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="635.0" cy="249.6" r="23" class="graph-node ordinary" data-node="2"/><text x="635.0" y="254.6" text-anchor="middle" class="node-label">2</text>
+<circle cx="247.9" cy="340.0" r="23" class="graph-node ordinary" data-node="4"/><text x="247.9" y="345.0" text-anchor="middle" class="node-label">4</text>
+<circle cx="65.0" cy="150.4" r="23" class="graph-node ordinary" data-node="5"/><text x="65.0" y="155.4" text-anchor="middle" class="node-label">5</text>
+</svg>
+</figure><figure class="graph-output" id="graph-output-6">
+<figcaption><strong>Output: graph_small_hyprgraph.txt clique expansion</strong><p>8 original hyperedges produce 6 nodes and 13 unique pairwise edges. Repeated pairs merge; original group membership is not preserved.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-6-title graph-output-6-desc">
+<title id="graph-output-6-title">Output: graph_small_hyprgraph.txt clique expansion</title>
+<desc id="graph-output-6-desc">8 original hyperedges produce 6 nodes and 13 unique pairwise edges. Repeated pairs merge; original group membership is not preserved. Nodes: [0, 2, 4, 5, 1, 3]. Edges: [(0, 2), (0, 4), (0, 5), (0, 1), (0, 3), (2, 4), (2, 5), (2, 1), (2, 3), (4, 5), (4, 1), (5, 1), (1, 3)].</desc>
+<defs><marker id="graph-output-6-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 225.6 151.4 Q 385.6 196.5 540.6 240.2" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 214.1 165.9 Q 256.2 242.4 295.9 314.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 184.9 161.1 Q 133.8 208.1 86.4 251.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 226.3 148.4 Q 311.0 161.1 390.7 173.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 226.1 140.3 Q 418.8 102.4 606.5 65.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 545.9 256.1 Q 439.2 294.0 337.2 330.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 544.6 249.2 Q 316.8 259.6 94.0 269.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 546.9 237.8 Q 494.0 212.7 445.6 189.7" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 576.6 225.4 Q 601.8 154.0 625.3 87.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 286.8 333.5 Q 187.4 305.6 92.9 279.1" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 323.3 320.1 Q 364.6 258.6 403.2 201.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 88.2 265.1 Q 242.2 224.3 391.4 184.7" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 440.5 165.8 Q 527.2 118.6 609.5 73.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<circle cx="202.5" cy="144.9" r="23" class="graph-node ordinary" data-node="0"/><text x="202.5" y="149.9" text-anchor="middle" class="node-label">0</text>
+<circle cx="568.6" cy="248.1" r="23" class="graph-node ordinary" data-node="2"/><text x="568.6" y="253.1" text-anchor="middle" class="node-label">2</text>
+<circle cx="309.9" cy="340.0" r="23" class="graph-node ordinary" data-node="4"/><text x="309.9" y="345.0" text-anchor="middle" class="node-label">4</text>
+<circle cx="65.0" cy="271.2" r="23" class="graph-node ordinary" data-node="5"/><text x="65.0" y="276.2" text-anchor="middle" class="node-label">5</text>
+<circle cx="419.4" cy="177.3" r="23" class="graph-node ordinary" data-node="1"/><text x="419.4" y="182.3" text-anchor="middle" class="node-label">1</text>
+<circle cx="635.0" cy="60.0" r="23" class="graph-node ordinary" data-node="3"/><text x="635.0" y="65.0" text-anchor="middle" class="node-label">3</text>
+</svg>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="6-networkx-basics-and-graph-visualization">6. NetworkX basics and graph visualization</h2>
+<pre><code class="language-python">import networkx as nx
+
+G = nx.Graph()       # undirected
+D = nx.DiGraph()     # directed
+G.add_nodes_from([&quot;A&quot;, &quot;B&quot;, &quot;C&quot;, &quot;isolated&quot;])
+G.add_weighted_edges_from([(&quot;A&quot;, &quot;B&quot;, 3), (&quot;B&quot;, &quot;C&quot;, 2)])
+print(G.number_of_nodes(), G.number_of_edges()) # 4 2
+print(sorted(G.neighbors(&quot;B&quot;)))                # ['A', 'C']
+print(G[&quot;A&quot;][&quot;B&quot;][&quot;weight&quot;])                  # 3
+print(G.degree(&quot;B&quot;))                           # 2
+</code></pre>
+<p>Graph storage and drawing are permitted in the supplied assignments. Search functions must be implemented yourself; library search functions are for verification.</p>
+<pre><code class="language-python">components = list(nx.connected_components(G))
+largest_nodes = max(components, key=len)
+largest = G.subgraph(largest_nodes).copy()
+print(largest.number_of_nodes()) # 3
+</code></pre>
+<p>This requires a nonempty undirected graph. Check that the source and destination are still present after selecting a component. <code>.copy()</code> gives an independent graph rather than relying on a subgraph view.</p>
+<p>For drawing, compute a layout once and reuse it so the BFS and DFS pictures are comparable. Node coordinates in a drawing do not determine edge cost unless explicitly defined that way.</p>
+<pre><code class="language-python">import matplotlib.pyplot as plt
+
+pos = nx.spring_layout(G, seed=42)
+nx.draw(G, pos=pos, with_labels=True)
+nx.draw_networkx_edge_labels(G, pos, edge_labels=nx.get_edge_attributes(G, &quot;weight&quot;))
+plt.show()
+</code></pre>
+<p>In the post-lecture helper, a layout is calculated but never passed to <code>nx.draw</code>. Pass <code>pos=pos</code> to use it. Use the boolean <code>True</code> for <code>with_labels</code>, rather than the string <code>&quot;true&quot;</code>. To highlight a path, its edges are <code>list(zip(path, path[1:]))</code>.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-7">
+<figcaption><strong>Output: the NetworkX basics example</strong><p>4 nodes, 2 edges and 2 connected components. The isolated node remains visible. Edge labels are weights.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-7-title graph-output-7-desc">
+<title id="graph-output-7-title">Output: the NetworkX basics example</title>
+<desc id="graph-output-7-desc">4 nodes, 2 edges and 2 connected components. The isolated node remains visible. Edge labels are weights. Nodes: [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;isolated&#x27;]. Edges: [(&#x27;A&#x27;, &#x27;B&#x27;), (&#x27;B&#x27;, &#x27;C&#x27;)].</desc>
+<defs><marker id="graph-output-7-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 626.7 236.8 Q 624.6 242.8 624.1 244.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="609.6" y="230.8" width="30" height="24" rx="5" fill="white"/><text x="624.6" y="247.8" text-anchor="middle" class="edge-label">3</text>
+<path d="M 609.5 294.8 Q 607.4 305.6 606.2 311.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="592.4" y="293.6" width="30" height="24" rx="5" fill="white"/><text x="607.4" y="310.6" text-anchor="middle" class="edge-label">2</text>
+<circle cx="635.0" cy="214.2" r="23" class="graph-node ordinary" data-node="A"/><text x="635.0" y="219.2" text-anchor="middle" class="node-label">A</text>
+<circle cx="614.1" cy="271.3" r="23" class="graph-node ordinary" data-node="B"/><text x="614.1" y="276.3" text-anchor="middle" class="node-label">B</text>
+<circle cx="600.6" cy="340.0" r="23" class="graph-node ordinary" data-node="C"/><text x="600.6" y="345.0" text-anchor="middle" class="node-label">C</text>
+<circle cx="65.0" cy="60.0" r="23" class="graph-node ordinary" data-node="isolated"/><text x="65.0" y="65.0" text-anchor="middle" class="node-label">isolated</text>
+</svg>
+</figure><figure class="graph-output" id="graph-output-8">
+<figcaption><strong>Output: the weighted graph from the lecture notebook</strong><p>A–E are node labels. The six edge labels are the weights provided in the notebook.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-8-title graph-output-8-desc">
+<title id="graph-output-8-title">Output: the weighted graph from the lecture notebook</title>
+<desc id="graph-output-8-desc">A–E are node labels. The six edge labels are the weights provided in the notebook. Nodes: [&#x27;A&#x27;, &#x27;B&#x27;, &#x27;C&#x27;, &#x27;D&#x27;, &#x27;E&#x27;]. Edges: [(&#x27;A&#x27;, &#x27;B&#x27;), (&#x27;A&#x27;, &#x27;C&#x27;), (&#x27;B&#x27;, &#x27;D&#x27;), (&#x27;C&#x27;, &#x27;D&#x27;), (&#x27;C&#x27;, &#x27;E&#x27;), (&#x27;D&#x27;, &#x27;E&#x27;)].</desc>
+<defs><marker id="graph-output-8-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 496.2 72.8 Q 555.4 110.1 610.5 144.7" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="540.4" y="98.1" width="30" height="24" rx="5" fill="white"/><text x="555.4" y="115.1" text-anchor="middle" class="edge-label">3</text>
+<path d="M 453.7 69.3 Q 296.6 135.4 144.1 199.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="281.6" y="123.4" width="30" height="24" rx="5" fill="white"/><text x="296.6" y="140.4" text-anchor="middle" class="edge-label">1</text>
+<path d="M 612.3 167.9 Q 471.5 216.5 335.3 263.4" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="456.5" y="204.5" width="30" height="24" rx="5" fill="white"/><text x="471.5" y="221.5" text-anchor="middle" class="edge-label">2</text>
+<path d="M 140.1 218.3 Q 212.6 241.8 280.3 263.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="197.6" y="229.8" width="30" height="24" rx="5" fill="white"/><text x="212.6" y="246.8" text-anchor="middle" class="edge-label">5</text>
+<path d="M 108.3 233.1 Q 91.2 275.4 75.9 313.1" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="76.2" y="263.4" width="30" height="24" rx="5" fill="white"/><text x="91.2" y="280.4" text-anchor="middle" class="edge-label">2</text>
+<path d="M 284.8 279.2 Q 186.5 306.4 93.0 332.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="171.5" y="294.4" width="30" height="24" rx="5" fill="white"/><text x="186.5" y="311.4" text-anchor="middle" class="edge-label">4</text>
+<circle cx="475.9" cy="60.0" r="23" class="graph-node ordinary" data-node="A"/><text x="475.9" y="65.0" text-anchor="middle" class="node-label">A</text>
+<circle cx="635.0" cy="160.1" r="23" class="graph-node ordinary" data-node="B"/><text x="635.0" y="165.1" text-anchor="middle" class="node-label">B</text>
+<circle cx="117.3" cy="210.8" r="23" class="graph-node ordinary" data-node="C"/><text x="117.3" y="215.8" text-anchor="middle" class="node-label">C</text>
+<circle cx="307.9" cy="272.8" r="23" class="graph-node ordinary" data-node="D"/><text x="307.9" y="277.8" text-anchor="middle" class="node-label">D</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node ordinary" data-node="E"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">E</text>
+</svg>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="7-search-foundations-frontier-visited-and-parent">7. Search foundations: frontier, visited and parent</h2>
+<p>A search explores the graph starting at a source.</p>
+<ul>
+<li>The <strong>frontier</strong> contains nodes waiting for consideration.</li>
+<li>A <strong>visited/discovered set</strong> prevents repeated exploration around cycles.</li>
+<li>A <strong>parent map</strong> records how each node was reached.</li>
+<li>The <strong>expansion order</strong> records which nodes were processed, in sequence.</li>
+</ul>
+<p>Expansion order is not the returned path. A search may explore many branches before finding its destination. The path is recovered by walking backwards through the parent map.</p>
+<pre><code class="language-python">def reconstruct_path(parent, goal):
+    if goal not in parent:
+        return []
+    path = []
+    node = goal
+    while node is not None:
+        path.append(node)
+        node = parent[node]
+    return path[::-1]
+
+parent = {0: None, 1: 0, 3: 1, 5: 3}
+print(reconstruct_path(parent, 5)) # [0, 1, 3, 5]
+</code></pre>
+<p>Append while moving backwards, then reverse once. Repeatedly inserting at the front of a Python list can make reconstruction quadratic in the path length.</p>
+<p>For <code>[0,1,3,5]</code>, there are four nodes and <strong>three hops</strong>: <code>len(path)-1</code>. For an unreachable goal, do not call the empty path's <code>−1</code> a valid distance. If source equals goal, the path is <code>[source]</code> with zero hops.</p>
+<p>Here we count a node once when it is accepted for processing, including the goal before the goal check. Stale heap entries and skipped duplicate stack entries do not count. A different stopping/counting convention can change expansion counts without changing the path; match the question's convention.</p>
+<h2 id="8-bfs-explore-by-layers-with-a-queue">8. BFS: explore by layers with a queue</h2>
+<p>Breadth-first search explores distance 0, then distance 1, then distance 2, and so on. It uses a FIFO queue: <strong>first in, first out</strong>.</p>
+<p>On the section 2 graph, searching from 0 to 5:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Processed node</th>
+  <th>Queue afterwards</th>
+  <th>New discoveries</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>0</td>
+  <td><code>[1,2]</code></td>
+  <td>1 and 2, both with parent 0</td>
+</tr>
+<tr>
+  <td>1</td>
+  <td><code>[2,3]</code></td>
+  <td>3, parent 1</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td><code>[3,4]</code></td>
+  <td>4, parent 2</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td><code>[4,5]</code></td>
+  <td>5, parent 3</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td><code>[5]</code></td>
+  <td>None</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>Stop</td>
+  <td>Goal reached</td>
+</tr>
+</tbody>
+</table></div>
+<p>Path = <code>[0,1,3,5]</code>. Expansion order = <code>[0,1,2,3,4,5]</code>. These lists have different purposes.</p>
+<pre><code class="language-python">from collections import deque
+
+def bfs(graph, start, goal):
+    if start not in graph or goal not in graph:
+        return [], []
+    queue = deque([start])
+    parent = {start: None} # also acts as the discovered set
+    order = []
+    while queue:
+        u = queue.popleft()
+        order.append(u)
+        if u == goal:
+            return reconstruct_path(parent, goal), order
+        for v in sorted(graph[u]):
+            if v not in parent:
+                parent[v] = u # mark when enqueued, not when removed
+                queue.append(v)
+    return [], order
+
+graph = {0:[1,2], 1:[0,3], 2:[0,4], 3:[1,4,5], 4:[2,3], 5:[3]}
+path, order = bfs(graph, 0, 5)
+print(path, order) # [0,1,3,5] [0,1,2,3,4,5]
+</code></pre>
+<p>Marking a node when it enters the queue prevents several parents from queuing it repeatedly. <code>deque.popleft()</code> is appropriate; repeatedly doing <code>list.pop(0)</code> shifts elements and can spoil the expected efficiency.</p>
+<p>BFS guarantees a minimum-hop path for unweighted graphs, or minimum cost when all edge costs are the same positive value. It does <strong>not</strong> generally minimize arbitrary edge weights.</p>
+<p><strong>Memory tip:</strong> BFS = breadth = layers = queue = shortest hops.</p>
+<p>With adjacency lists and neighbors already ordered, a complete BFS is O(V+E) time and O(V) auxiliary space. Sorting neighbors during each run adds sorting work; pre-sort once if deterministic order is needed for repeated searches.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-9">
+<figcaption><strong>BFS output: shortest-hop path and expansion order</strong><p>BFS explores by layers. Node 4 is expanded before the goal but is not on the returned path.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-9-title graph-output-9-desc">
+<title id="graph-output-9-title">BFS output: shortest-hop path and expansion order</title>
+<desc id="graph-output-9-desc">BFS explores by layers. Node 4 is expanded before the goal but is not on the returned path. Nodes: [0, 1, 2, 3, 4, 5]. Edges: [(0, 1), (0, 2), (1, 3), (2, 4), (3, 4), (3, 5)].</desc>
+<defs><marker id="graph-output-9-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 60.0 Q 160.0 60.0 226.0 60.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 65.0 84.0 Q 65.0 200.0 65.0 311.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 279.0 60.0 Q 350.0 60.0 416.0 60.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 89.0 340.0 Q 255.0 340.0 416.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 445.0 84.0 Q 445.0 200.0 445.0 311.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 469.0 60.0 Q 540.0 60.0 606.0 60.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<circle cx="65.0" cy="60.0" r="23" class="graph-node source" data-node="0"/><text x="65.0" y="65.0" text-anchor="middle" class="node-label">0</text>
+<text x="65.0" y="102.0" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="255.0" cy="60.0" r="23" class="graph-node ordinary" data-node="1"/><text x="255.0" y="65.0" text-anchor="middle" class="node-label">1</text>
+<text x="255.0" y="102.0" text-anchor="middle" class="visit-label">visit 2</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node ordinary" data-node="2"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">2</text>
+<text x="65.0" y="382.0" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="445.0" cy="60.0" r="23" class="graph-node ordinary" data-node="3"/><text x="445.0" y="65.0" text-anchor="middle" class="node-label">3</text>
+<text x="445.0" y="102.0" text-anchor="middle" class="visit-label">visit 4</text>
+<circle cx="445.0" cy="340.0" r="23" class="graph-node ordinary" data-node="4"/><text x="445.0" y="345.0" text-anchor="middle" class="node-label">4</text>
+<text x="445.0" y="382.0" text-anchor="middle" class="visit-label">visit 5</text>
+<circle cx="635.0" cy="60.0" r="23" class="graph-node goal" data-node="5"/><text x="635.0" y="65.0" text-anchor="middle" class="node-label">5</text>
+<text x="635.0" y="102.0" text-anchor="middle" class="visit-label">visit 6</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 1 → 3 → 5  · <strong>Hops:</strong> 3</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 1 → 2 → 3 → 4 → 5</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "1", "2", "3", "4", "5"]</script>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="9-dfs-follow-a-branch-with-a-stack">9. DFS: follow a branch with a stack</h2>
+<p>Depth-first search goes as far as it can along a branch, then tries alternatives. It uses a LIFO stack: <strong>last in, first out</strong>. A recursive implementation uses the call stack; the take-home explicitly asks for an iterative stack.</p>
+<pre><code class="language-python">def dfs(graph, start, goal):
+    if start not in graph or goal not in graph:
+        return [], []
+    stack = [(start, None)]
+    parent = {}
+    order = []
+    while stack:
+        u, predecessor = stack.pop()
+        if u in parent:
+            continue
+        parent[u] = predecessor # accept this node when popped
+        order.append(u)
+        if u == goal:
+            return reconstruct_path(parent, goal), order
+        for v in sorted(graph[u], reverse=True):
+            if v not in parent:
+                stack.append((v, u))
+    return [], order
+
+graph = {0:[1,2], 1:[0,3], 2:[0,4], 3:[1,4,5], 4:[2,3], 5:[3]}
+path, order = dfs(graph, 0, 5)
+print(path)  # [0,1,3,5]
+print(order) # [0,1,3,4,2,5]
+</code></pre>
+<p>To visit the smallest neighbor first, push neighbors in <strong>descending</strong> order. The smallest then sits on top. This implementation carries a candidate predecessor in each stack item and fixes the parent when the node is accepted. Duplicate candidates are skipped when popped.</p>
+<p><strong>Often missed:</strong> eagerly marking every neighbor when pushing all of them can produce a different DFS tree from recursive “smallest unvisited neighbor first” behavior. Parent assignment, stack order and marking time must work together.</p>
+<p>DFS finds a path if one exists in the explored finite graph, but does not guarantee a minimum-hop or minimum-cost path. A lucky example can give the same result as BFS; that does not establish a guarantee.</p>
+<p><strong>Memory tip:</strong> DFS = depth = branch = stack; reverse the push order.</p>
+<p>The standard traversal time is O(V+E) with adjacency lists, before neighbor-sorting overhead. Recursive DFS or an iterator-frame stack can use O(V) auxiliary space. The simple candidate-stack implementation above can hold O(E) pending entries in the worst case, so its auxiliary-space bound is O(V+E). Do not quote O(V) for every implementation without checking the stack contents.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-10">
+<figcaption><strong>DFS output: branch exploration and returned path</strong><p>DFS visits 4 and 2 along a branch, then returns to 3 and reaches 5. Expansion order is not a path.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-10-title graph-output-10-desc">
+<title id="graph-output-10-title">DFS output: branch exploration and returned path</title>
+<desc id="graph-output-10-desc">DFS visits 4 and 2 along a branch, then returns to 3 and reaches 5. Expansion order is not a path. Nodes: [0, 1, 2, 3, 4, 5]. Edges: [(0, 1), (0, 2), (1, 3), (2, 4), (3, 4), (3, 5)].</desc>
+<defs><marker id="graph-output-10-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 60.0 Q 160.0 60.0 226.0 60.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 65.0 84.0 Q 65.0 200.0 65.0 311.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 279.0 60.0 Q 350.0 60.0 416.0 60.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 89.0 340.0 Q 255.0 340.0 416.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 445.0 84.0 Q 445.0 200.0 445.0 311.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 469.0 60.0 Q 540.0 60.0 606.0 60.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<circle cx="65.0" cy="60.0" r="23" class="graph-node source" data-node="0"/><text x="65.0" y="65.0" text-anchor="middle" class="node-label">0</text>
+<text x="65.0" y="102.0" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="255.0" cy="60.0" r="23" class="graph-node ordinary" data-node="1"/><text x="255.0" y="65.0" text-anchor="middle" class="node-label">1</text>
+<text x="255.0" y="102.0" text-anchor="middle" class="visit-label">visit 2</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node ordinary" data-node="2"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">2</text>
+<text x="65.0" y="382.0" text-anchor="middle" class="visit-label">visit 5</text>
+<circle cx="445.0" cy="60.0" r="23" class="graph-node ordinary" data-node="3"/><text x="445.0" y="65.0" text-anchor="middle" class="node-label">3</text>
+<text x="445.0" y="102.0" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="445.0" cy="340.0" r="23" class="graph-node ordinary" data-node="4"/><text x="445.0" y="345.0" text-anchor="middle" class="node-label">4</text>
+<text x="445.0" y="382.0" text-anchor="middle" class="visit-label">visit 4</text>
+<circle cx="635.0" cy="60.0" r="23" class="graph-node goal" data-node="5"/><text x="635.0" y="65.0" text-anchor="middle" class="node-label">5</text>
+<text x="635.0" y="102.0" text-anchor="middle" class="visit-label">visit 6</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 1 → 3 → 5  · <strong>Hops:</strong> 3</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 1 → 3 → 4 → 2 → 5</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "1", "3", "4", "2", "5"]</script>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="10-heaps-and-heapsort">10. Heaps and heapsort</h2>
+<p>A <strong>min-heap</strong> keeps a smallest item at the root. Its parent is no larger than its children. A max-heap reverses the comparison. A heap is only partially ordered: it is not a sorted list.</p>
+<p>In a zero-indexed array heap, the children of position i are <code>2*i+1</code> and <code>2*i+2</code>; the parent of a non-root item is <code>(i-1)//2</code>.</p>
+<pre><code class="language-python">import heapq
+
+h = [7, 2, 9, 1]
+heapq.heapify(h)       # changes h in place; linear-time construction
+print(h[0])           # 1
+heapq.heappush(h, 3)
+print(heapq.heappop(h))# 1: removes the smallest
+print(heapq.heappop(h))# 2
+</code></pre>
+<p>Min lookup is O(1). Push/pop are O(log n). Building a heap with <code>heapify</code> is O(n), rather than the O(n log n) upper bound for repeated insertion. Do not assume the internal array order beyond the heap property.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-11">
+<figcaption><strong>Heap output: heapify([7,2,9,1]) gives [1,2,9,7]</strong><p>Labels show value [array index]. Each parent is no larger than its children. The array is not fully sorted.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-11-title graph-output-11-desc">
+<title id="graph-output-11-title">Heap output: heapify([7,2,9,1]) gives [1,2,9,7]</title>
+<desc id="graph-output-11-desc">Labels show value [array index]. Each parent is no larger than its children. The array is not fully sorted. Nodes: [&#x27;1 [0]&#x27;, &#x27;2 [1]&#x27;, &#x27;9 [2]&#x27;, &#x27;7 [3]&#x27;]. Edges: [(&#x27;1 [0]&#x27;, &#x27;2 [1]&#x27;), (&#x27;1 [0]&#x27;, &#x27;9 [2]&#x27;), (&#x27;2 [1]&#x27;, &#x27;7 [3]&#x27;)].</desc>
+<defs><marker id="graph-output-11-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 386.5 72.6 Q 293.0 130.0 203.7 184.8" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-11-arrow)"/>
+<path d="M 427.5 72.6 Q 521.0 130.0 610.3 184.8" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-11-arrow)"/>
+<path d="M 163.8 218.6 Q 122.0 270.0 83.3 317.5" fill="none" stroke="#7b8b9c" stroke-width="2" marker-end="url(#graph-output-11-arrow)"/>
+<circle cx="407.0" cy="60.0" r="23" class="graph-node ordinary" data-node="1 [0]"/><text x="407.0" y="65.0" text-anchor="middle" class="node-label">1 [0]</text>
+<circle cx="179.0" cy="200.0" r="23" class="graph-node ordinary" data-node="2 [1]"/><text x="179.0" y="205.0" text-anchor="middle" class="node-label">2 [1]</text>
+<circle cx="635.0" cy="200.0" r="23" class="graph-node ordinary" data-node="9 [2]"/><text x="635.0" y="205.0" text-anchor="middle" class="node-label">9 [2]</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node ordinary" data-node="7 [3]"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">7 [3]</text>
+</svg>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h3>A short heapsort using an extra heap</h3>
+<pre><code class="language-python">import heapq
+
+def heap_sort_copy(values):
+    heap = list(values)
+    heapq.heapify(heap)
+    return [heapq.heappop(heap) for _ in range(len(heap))]
+
+print(heap_sort_copy([4, 1, 3, 2])) # [1,2,3,4]
+</code></pre>
+<p>This version uses O(n) additional storage. It is helpful for learning, but does not have the O(1) auxiliary space of textbook in-place heapsort.</p>
+<h3>In-place heapsort: max-heap gives ascending output</h3>
+<p>Build a max-heap, swap its largest root into the last position, then restore the heap in the remaining prefix. Repeat. The sorted suffix grows from the right.</p>
+<pre><code class="language-python">def heap_sort_inplace(a):
+    def sift_down(root, size):
+        while 2 * root + 1 &lt; size:
+            child = 2 * root + 1
+            if child + 1 &lt; size and a[child + 1] &gt; a[child]:
+                child += 1
+            if a[root] &gt;= a[child]:
+                break
+            a[root], a[child] = a[child], a[root]
+            root = child
+
+    n = len(a)
+    for root in range(n // 2 - 1, -1, -1):
+        sift_down(root, n)
+    for end in range(n - 1, 0, -1):
+        a[0], a[end] = a[end], a[0]
+        sift_down(0, end)
+    return a
+
+a = [4, 1, 3, 2]
+print(heap_sort_inplace(a)) # [1,2,3,4]
+</code></pre>
+<p>This iterative implementation uses O(1) auxiliary space. Its worst-case time is Θ(n log n), and it is generally not stable: records with equal keys can change relative order. The usual exam summary gives O(n log n) across cases; tighter best-case behavior depends on the implementation and input assumptions, including duplicate keys.</p>
+<p><strong>Memory tip:</strong> a min-heap removes smallest first; in-place ascending heapsort uses a max-heap to put largest last.</p>
+<p>The title mentions sorting/searching, but the lecture outline specifically names heapsort and BFS. Linear search, O(n), and binary search on sorted random-access data, O(log n), are useful supporting comparisons. Do not confuse binary search with BFS; binary search repeatedly halves a sorted search interval.</p>
+<h2 id="11-complexity-bounds-cases-and-space">11. Complexity: bounds, cases and space</h2>
+<p>Complexity describes growth as the input gets larger. It does not give the exact seconds on your laptop.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Notation</th>
+  <th>Meaning</th>
+  <th>Example</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>O(g(n))</td>
+  <td>An eventual upper bound, up to a constant</td>
+  <td><code>3n+2</code> is O(n), also O(n²)</td>
+</tr>
+<tr>
+  <td>Ω(g(n))</td>
+  <td>An eventual lower bound, up to a constant</td>
+  <td><code>3n+2</code> is Ω(n)</td>
+</tr>
+<tr>
+  <td>Θ(g(n))</td>
+  <td>Matching upper and lower growth bounds</td>
+  <td><code>3n+2</code> is Θ(n)</td>
+</tr>
+<tr>
+  <td>o(g(n))</td>
+  <td>Strictly slower asymptotic growth</td>
+  <td>n is o(n²)</td>
+</tr>
+<tr>
+  <td>ω(g(n))</td>
+  <td>Strictly faster asymptotic growth</td>
+  <td>n² is ω(n)</td>
+</tr>
+</tbody>
+</table></div>
+<p>Big-O is <strong>not the definition of worst case</strong>. You can give a Big-O bound for best, average or worst case. The case describes which inputs you consider; the notation describes the bound.</p>
+<p>The lecture heading contains lowercase <code>omega</code>. Learn both uppercase Ω and lowercase ω; their meanings differ. Also learn Θ even though the outline writes <code>theta</code> informally.</p>
+<h3>Read loops rather than counting lines</h3>
+<pre><code class="language-python">def visits(n):
+    count = 0
+    for i in range(n):
+        for j in range(i):
+            count += 1
+    return count
+
+print(visits(4)) # 6 = 0+1+2+3
+</code></pre>
+<p>The count is <code>n(n−1)/2</code>, hence Θ(n²). It does not become linear merely because the inner loop sometimes runs a small number of times.</p>
+<pre><code class="language-python">def doubling_steps(n):
+    steps, value = 0, 1
+    while value &lt; n:
+        value *= 2
+        steps += 1
+    return steps
+
+print(doubling_steps(16)) # 4
+</code></pre>
+<p>Repeated doubling or halving leads to logarithmic counts. Two consecutive n-step loops give Θ(n), not Θ(n²). Nested independent n-step loops give Θ(n²). An outer n-step loop with an inner doubling loop often gives Θ(n log n).</p>
+<h3>Best, average and worst case</h3>
+<p>For linear search of a list, a first-position match is Θ(1), a last-position match or absence is Θ(n). Under a uniform successful-position assumption, the expected comparisons are <code>(n+1)/2</code>, also Θ(n). State the probability assumption before claiming an average case.</p>
+<p>For early-stopping graph search, runtime depends on reachability, neighbor order and destination position. O(V+E) is a full-traversal bound, not a promise that every call visits the entire graph.</p>
+<h3>Time–space tradeoffs</h3>
+<p>Auxiliary space is temporary working memory, separate from input storage. Total space includes both. For BFS, graph storage is O(V+E) as lists, plus O(V) for queue/parents. As a matrix, input storage is already O(V²).</p>
+<p>A set for visited nodes uses memory to make membership checks fast on average. Using a list and repeatedly checking <code>v in visited</code> can add linear membership work. Precomputing sorted adjacency lists uses storage/time once to avoid sorting on every traversal.</p>
+<p><strong>Memory tip:</strong> first ask “what is the input size?” Graph algorithms often need both V and E, not a mysterious single n.</p>
+<h2 id="12-dijkstra-extension-cheapest-accumulated-cost">12. Dijkstra extension: cheapest accumulated cost</h2>
+<p>Use Dijkstra when edge weights are <strong>nonnegative</strong>. It uses a min-priority queue ordered by the best known cost from the source, called <code>dist</code> or g.</p>
+<p>Consider <code>A—B</code> cost 10, <code>A—C</code> cost 1, and <code>C—B</code> cost 1. BFS can choose the one-hop path A→B. Dijkstra chooses A→C→B, cost 2. Fewest edges and least total cost are different objectives.</p>
+<p><strong>Relaxation</strong> means checking whether a new route improves a distance: <code>candidate = dist[u] + weight(u,v)</code>. If candidate is smaller than dist[v], update both the distance and parent.</p>
+<pre><code class="language-python">import heapq
+import math
+
+def dijkstra(graph, start, goal):
+    # graph[u] maps neighbor -&gt; nonnegative weight
+    if start not in graph or goal not in graph:
+        return [], math.inf, 0
+    if any(w &lt; 0 for neighbors in graph.values() for w in neighbors.values()):
+        raise ValueError(&quot;Dijkstra requires nonnegative weights&quot;)
+    dist = {start: 0}
+    parent = {start: None}
+    heap = [(0, start)]
+    closed = set()
+    expanded = 0
+    while heap:
+        cost, u = heapq.heappop(heap)
+        if u in closed or cost != dist.get(u, math.inf):
+            continue
+        closed.add(u)
+        expanded += 1
+        if u == goal:
+            return reconstruct_path(parent, goal), cost, expanded
+        for v in sorted(graph[u]):
+            candidate = cost + graph[u][v]
+            if candidate &lt; dist.get(v, math.inf):
+                dist[v] = candidate
+                parent[v] = u
+                heapq.heappush(heap, (candidate, v))
+    return [], math.inf, expanded
+
+weighted = {0:{1:10, 2:1}, 1:{0:10, 2:1}, 2:{0:1, 1:1}}
+print(dijkstra(weighted, 0, 1)) # ([0,2,1], 2, 3)
+</code></pre>
+<p>Stop when the destination is accepted from the heap, not when it is first discovered. The first discovered route might be expensive.</p>
+<p>Python heaps do not directly lower an existing item's key in this implementation. Push a new improved entry and skip the stale one later. Count accepted nodes rather than every raw heap pop. Tuple priorities break equal-cost ties by node ID here; the code assumes comparable integer IDs.</p>
+<p>For simple graphs with adjacency lists and binary heaps, the common bound is O((V+E) log V). This lazy-duplicate implementation can store O(E) queue entries; a more literal bound uses log E. Input plus working storage is O(V+E). A matrix/linear-selection implementation has an O(V²) bound.</p>
+<p>Negative edges invalidate the ordinary “settled distance is final” guarantee. Zero-weight edges are allowed. For floating-point route lengths, compare independent results with a tolerance.</p>
+<p>The road assignment asks for nodes 100→6000, the largest connected component, total road length, path cost and expansion count. Count each undirected road segment once when totaling lengths. Node coordinates and node IDs are not edge lengths. Do not infer a geometric A* heuristic from coordinates unless its units and lower-bound property are established.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-12">
+<figcaption><strong>Dijkstra output: cheaper route with more hops</strong><p>Direct route 0→1 costs 10. Highlighted route 0→2→1 costs 2 and uses 2 hops.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-12-title graph-output-12-desc">
+<title id="graph-output-12-title">Dijkstra output: cheaper route with more hops</title>
+<desc id="graph-output-12-desc">Direct route 0→1 costs 10. Highlighted route 0→2→1 costs 2 and uses 2 hops. Nodes: [0, 1, 2]. Edges: [(0, 1), (0, 2), (1, 2)].</desc>
+<defs><marker id="graph-output-12-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 340.0 Q 350.0 340.0 606.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="335.0" y="328.0" width="30" height="24" rx="5" fill="white"/><text x="350.0" y="345.0" text-anchor="middle" class="edge-label">10</text>
+<path d="M 82.1 323.2 Q 207.5 200.0 329.3 80.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<rect x="192.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="207.5" y="205.0" text-anchor="middle" class="edge-label">1</text>
+<path d="M 617.9 323.2 Q 492.5 200.0 370.7 80.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<rect x="477.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="492.5" y="205.0" text-anchor="middle" class="edge-label">1</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node source" data-node="0"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">0</text>
+<text x="65.0" y="382.0" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="635.0" cy="340.0" r="23" class="graph-node goal" data-node="1"/><text x="635.0" y="345.0" text-anchor="middle" class="node-label">1</text>
+<text x="635.0" y="382.0" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="350.0" cy="60.0" r="23" class="graph-node ordinary" data-node="2"/><text x="350.0" y="65.0" text-anchor="middle" class="node-label">2</text>
+<text x="350.0" y="102.0" text-anchor="middle" class="visit-label">visit 2</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 2 → 1  · <strong>Hops:</strong> 2</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 2 → 1</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "2", "1"]</script>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="13-a-extension-cost-so-far-plus-estimated-cost-remaining">13. A* extension: cost so far plus estimated cost remaining</h2>
+<p>A* prioritizes <code>f(u) = g(u) + h(u)</code>:</p>
+<ul>
+<li>g is the best known cost from the source to u.</li>
+<li>h estimates the remaining cost from u to the goal.</li>
+<li>f estimates a total route cost through u.</li>
+</ul>
+<p>A node with g=4 and h=3 has priority 7. Another with g=2 and h=10 has priority 12. A* examines the first sooner even though its cost so far is larger.</p>
+<p>An <strong>admissible</strong> heuristic never overestimates the true remaining cost. A <strong>consistent</strong> heuristic satisfies <code>h(u) &lt;= w(u,v) + h(v)</code> on every traversable edge and has h(goal)=0. Consistency supports closing nodes permanently. Admissibility by itself may require reopening a node when a better g is found.</p>
+<p>Setting h=0 reduces A* to Dijkstra's priority rule. A large-looking heuristic is not automatically useful; it must obey the correctness assumptions. A* is not guaranteed to expand fewer nodes on every input, and it has no universal O(log V) runtime.</p>
+<h3>A reusable implementation that permits improved nodes to reopen</h3>
+<pre><code class="language-python">import heapq
+import math
+
+def extract_min(open_set):
+    return heapq.heappop(open_set)
+
+def astar_search(graph, weights, start, goal, heuristic_fn):
+    # graph[u] lists neighbors; weights[(u,v)] stores directed lookup costs.
+    if start not in graph or goal not in graph:
+        return [], math.inf, 0
+    if any(weight &lt; 0 for weight in weights.values()):
+        raise ValueError(&quot;This implementation requires nonnegative weights&quot;)
+    g = {start: 0}
+    parent = {start: None}
+    open_set = [(heuristic_fn(start, goal), 0, start)]
+    expanded_at = {}
+    expansions = 0
+    while open_set:
+        f, current_g, u = extract_min(open_set)
+        if current_g != g.get(u, math.inf):
+            continue
+        if current_g &gt;= expanded_at.get(u, math.inf):
+            continue
+        expanded_at[u] = current_g
+        expansions += 1
+        if u == goal:
+            return reconstruct_path(parent, goal), current_g, expansions
+        for v in sorted(graph[u]):
+            new_g = current_g + weights[(u, v)]
+            if new_g &lt; g.get(v, math.inf):
+                g[v] = new_g
+                parent[v] = u
+                heapq.heappush(open_set, (new_g + heuristic_fn(v, goal), new_g, v))
+    return [], math.inf, expansions
+
+adj = {0:[1,2], 1:[0,2], 2:[0,1]}
+weights = {(u,v): w for u, neighbors in weighted.items() for v,w in neighbors.items()}
+print(astar_search(adj, weights, 0, 1, lambda u,t: 0)) # ([0,2,1], 2, 3)
+</code></pre>
+<p>This example requires the <code>weighted</code> dictionary from section 12. The heap entries use <code>(f,g,node)</code>, matching the assignment's tie priorities. If reopening occurs, expansions can exceed the number of distinct nodes. This robust learning implementation is a variation on the supplied permanent-closed-set pseudocode; use the exact requested convention when reporting assignment counts.</p>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-13">
+<figcaption><strong>A* output with h=0: the same optimum as Dijkstra</strong><p>For the guide’s zero-heuristic example, priorities depend only on cost so far: expand 0, then 2, then 1. Total cost is 2.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-13-title graph-output-13-desc">
+<title id="graph-output-13-title">A* output with h=0: the same optimum as Dijkstra</title>
+<desc id="graph-output-13-desc">For the guide’s zero-heuristic example, priorities depend only on cost so far: expand 0, then 2, then 1. Total cost is 2. Nodes: [0, 1, 2]. Edges: [(0, 1), (0, 2), (1, 2)].</desc>
+<defs><marker id="graph-output-13-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 340.0 Q 350.0 340.0 606.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="335.0" y="328.0" width="30" height="24" rx="5" fill="white"/><text x="350.0" y="345.0" text-anchor="middle" class="edge-label">10</text>
+<path d="M 82.1 323.2 Q 207.5 200.0 329.3 80.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<rect x="192.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="207.5" y="205.0" text-anchor="middle" class="edge-label">1</text>
+<path d="M 617.9 323.2 Q 492.5 200.0 370.7 80.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<rect x="477.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="492.5" y="205.0" text-anchor="middle" class="edge-label">1</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node source" data-node="0"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">0</text>
+<text x="65.0" y="382.0" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="635.0" cy="340.0" r="23" class="graph-node goal" data-node="1"/><text x="635.0" y="345.0" text-anchor="middle" class="node-label">1</text>
+<text x="635.0" y="382.0" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="350.0" cy="60.0" r="23" class="graph-node ordinary" data-node="2"/><text x="350.0" y="65.0" text-anchor="middle" class="node-label">2</text>
+<text x="350.0" y="102.0" text-anchor="middle" class="visit-label">visit 2</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 2 → 1  · <strong>Hops:</strong> 2</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 2 → 1</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "2", "1"]</script>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="14-social-network-assignment-jaccard-weights-and-heuristic">14. Social-network assignment: Jaccard weights and heuristic</h2>
+<p>The take-home requests the Facebook graph with 4,039 nodes and 88,234 undirected edges. The benchmark pairs are <code>(107,1684)</code> and <code>(107,692)</code>. These are dataset expectations from the assignment, not results newly computed here.</p>
+<p>For a node u, N(u) is its immediate-neighbor set. Jaccard similarity compares shared neighbors with all distinct neighbors:</p>
+<p><code>J(u,v) = |N(u) intersection N(v)| / |N(u) union N(v)|</code>.</p>
+<pre><code class="language-python">Nu = {1, 2, 3, 4}
+Nv = {3, 4, 5, 6, 7}
+J = len(Nu &amp; Nv) / len(Nu | Nv)
+print(J) # 2/7, about 0.2857
+</code></pre>
+<p>The denominator is 7, not 9: shared neighbors must not be counted twice. The assignment's friction weight is <code>1 + floor(10*(1-J))</code>, so this example has cost 8.</p>
+<h3>Compute weights without premature floating-point rounding</h3>
+<pre><code class="language-python">def friction_weight(neighbors_u, neighbors_v):
+    common = len(neighbors_u &amp; neighbors_v)
+    union = len(neighbors_u | neighbors_v)
+    if union == 0:
+        raise ValueError(&quot;An actual edge should have a nonempty neighborhood union&quot;)
+    # Exact integer arithmetic for floor(10*(1-common/union)).
+    return 1 + (10 * (union - common)) // union
+
+print(friction_weight({1,2,3,4}, {3,4,5,6,7})) # 8
+print(friction_weight({1}, {2}))              # 11
+</code></pre>
+<p>The formula permits values 1 through 11. At J=0, cost is 11. At J=1, cost is 1. In a loop-free graph, adjacent nodes cannot have identical <strong>open</strong> neighbor sets: u belongs to N(v), but not N(u). Thus the J=1 boundary is a general set-formula example, not an attainable adjacent-pair example under that graph definition. Do not force an actual dataset to achieve both theoretical endpoints.</p>
+<p>Store undirected lookup weights in both directions, or consistently use a canonical key like <code>(min(u,v), max(u,v))</code>. When reporting weight statistics, count original undirected edges once, not both stored directions.</p>
+<h3>Degree from an edge array</h3>
+<pre><code class="language-python">import numpy as np
+
+edges = np.array([[0,1], [0,2], [1,2], [2,3]])
+degrees = np.bincount(edges.ravel(), minlength=4)
+print(degrees) # [2 2 3 1]
+top3 = sorted(range(len(degrees)), key=lambda u: (-degrees[u], u))[:3]
+print(top3)    # [2,0,1]: decreasing degree, increasing ID on ties
+print(degrees.mean()) # 2.0 = 2E/V
+</code></pre>
+<p><code>bincount</code> assumes nonnegative integer IDs; noncontiguous IDs require care about absent nodes. For Facebook's stated IDs 0…4038, use <code>minlength=4039</code>. Assert the edge count, node count and IDs after loading. Do not claim all IDs exist merely from the minimum and maximum.</p>
+<h3>The assignment heuristic and a subtle proof issue</h3>
+<p>The prescribed heuristic is:</p>
+<pre><code class="language-python">def neighborhood_heuristic(u, goal, graph, weights):
+    if u == goal:
+        return 0
+    if goal in graph[u]:
+        return weights[(u, goal)]
+    return 2
+</code></pre>
+<p>The value 2 for a nonadjacent node is a lower bound because any route requires at least two edges, each costing at least 1. For an adjacent node, however, “the direct edge exists” <strong>alone</strong> is not a proof: in an arbitrary weighted graph, a direct edge of cost 10 may have a two-edge alternative of cost 2.</p>
+<p>For the <strong>exact Jaccard-derived weights in this assignment</strong>, there is extra structure. Jaccard distance <code>d=1−J</code> obeys the triangle inequality. Therefore the quantized weight <code>1+floor(10d)</code> obeys a corresponding path bound: over k edges, <code>floor(10*d_direct) &lt;= sum(floor(10*d_edge)) + k−1</code>. Adding 1 makes the direct weight no larger than the k-edge cost. Thus a direct edge is an optimal route for adjacent endpoints under this particular formula. This is an explanatory derivation, not something to assume for arbitrary weights.</p>
+<p>Admissibility and consistency remain different concepts. Check consistency separately before transferring a permanent-closed-set implementation to a new heuristic. For a safe general baseline, h=0 gives Dijkstra. For this assignment, retain the prescribed heuristic and verification procedure when matching required results.</p>
+<p>Compute neighbor sets and Jaccard costs before searching. Their preprocessing cost is separate from A* search cost; it is not automatically O(E) because each set intersection/union has work to do.</p>
+<h2 id="15-algorithm-categories-and-simulated-annealing">15. Algorithm categories and simulated annealing</h2>
+<p>An <strong>exact</strong> algorithm finds an optimal answer under its assumptions, such as Dijkstra with nonnegative weights. A <strong>heuristic</strong> uses a practical rule to guide choices and may have no optimality guarantee. An <strong>approximation algorithm</strong> has a provable quality guarantee relative to an optimum under stated assumptions; “approximately good” alone is not such a guarantee.</p>
+<p>The lecture also uses “analytical.” This is not one universal algorithm category with a standard definition; here it is useful to contrast a mathematically derived method with a practical rule of thumb. These labels can overlap: A* uses a heuristic yet can be exact when its conditions hold.</p>
+<h3>Why local improvement can get stuck</h3>
+<p>Imagine minimizing a loss. Your current solution has loss 10, a nearby solution has loss 11, but crossing that uphill step could eventually lead to loss 2. A greedy rule that accepts only improvements cannot cross the first uphill step.</p>
+<p><strong>Simulated annealing</strong> sometimes accepts worse moves, particularly at a high temperature. For minimization, let <code>delta = new_loss - current_loss</code>:</p>
+<ul>
+<li>If delta≤0, accept the move.</li>
+<li>If delta&gt;0, accept with probability <code>exp(-delta/T)</code> for positive temperature T.</li>
+<li>Gradually reduce T so the search becomes less willing to move uphill.</li>
+</ul>
+<p>For delta=2, T=10 gives probability about 0.819, while T=1 gives about 0.135. Higher temperature means more exploration. The randomness must still be compared to that probability; a positive probability is not automatic acceptance.</p>
+<pre><code class="language-python">import math
+
+def acceptance_probability(delta, temperature):
+    if delta &lt;= 0:
+        return 1.0
+    if temperature &lt;= 0:
+        return 0.0
+    return math.exp(-delta / temperature)
+
+print(round(acceptance_probability(2, 10), 3)) # 0.819
+print(round(acceptance_probability(2, 1), 3))  # 0.135
+</code></pre>
+<h3>Small executable annealing example</h3>
+<pre><code class="language-python">import random
+import math
+
+def anneal(seed=42, iterations=200):
+    rng = random.Random(seed)
+    current = 8.0
+    best = current
+    temperature = 5.0
+    loss = lambda x: (x - 2) ** 2
+    for _ in range(iterations):
+        candidate = current + rng.uniform(-1, 1)
+        delta = loss(candidate) - loss(current)
+        if rng.random() &lt; acceptance_probability(delta, temperature):
+            current = candidate
+            if loss(current) &lt; loss(best):
+                best = current
+        temperature *= 0.97
+    return best, loss(best)
+
+best, best_loss = anneal()
+print(round(best, 3), round(best_loss, 3)) # near x=2; a stochastic search result
+</code></pre>
+<p>Track the best-so-far separately: the current solution may worsen after an accepted uphill move. This convex toy objective explains mechanics; annealing's exploration is more useful on landscapes with local minima. A finite run and an arbitrary cooling schedule do not guarantee the global optimum. Too-fast cooling can freeze exploration early.</p>
+<p><strong>Memory tip:</strong> hot = adventurous, cold = cautious. For maximization, adjust the sign convention rather than copying the minimization formula blindly.</p>
+<h2 id="16-assignment-checklist-and-material-specific-pitfalls">16. Assignment checklist and material-specific pitfalls</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Task</th>
+  <th>Required details</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>In-class BFS/DFS</td>
+  <td>Fixed 15-node graph from <code>nx.gnp_random_graph(15,0.2,seed=43)</code>; source 0, destination 13; return <code>(path, order)</code></td>
+</tr>
+<tr>
+  <td>Road Dijkstra</td>
+  <td>Source 100, destination 6000; largest component; return <code>(path, cost, expanded)</code></td>
+</tr>
+<tr>
+  <td>Take-home BFS/DFS</td>
+  <td>Benchmark pairs <code>(107,1684)</code>, <code>(107,692)</code>; return <code>(path, expansions)</code> with a count</td>
+</tr>
+<tr>
+  <td>Take-home A*</td>
+  <td>Jaccard friction costs; prescribed heuristic; modular <code>extract_min</code> and path reconstruction; return <code>(path, total_cost, expansions)</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>The in-class small graph is <strong>not</strong> the six-node lecture file. The functions in sections 8–9 work with adjacency dictionaries; convert NetworkX neighbors to such a dictionary or adapt the neighbor lookup. To obtain a take-home-style result, use <code>len(order)</code> instead of returning the whole order.</p>
+<p>Common mistakes worth checking before an exam:</p>
+<ul>
+<li>Sort neighbors numerically, not as strings: <code>'10'</code> sorts before <code>'2'</code>.</li>
+<li>Set iteration order is not your deterministic traversal rule.</li>
+<li>A fixed graph seed fixes graph generation, while a layout seed fixes drawing positions; these are separate.</li>
+<li>Distinguish the path, path node count, hop count, weighted cost and expansion count.</li>
+<li>An undirected edge has two adjacency entries; count it once for E and cost summaries.</li>
+<li>Preserve isolated nodes when loading graphs from matrices or edge files.</li>
+<li>Mark BFS discoveries on enqueue; do not endlessly traverse cycles.</li>
+<li>Skip duplicate DFS candidates and stale priority-queue entries.</li>
+<li>Stop Dijkstra/A* when accepting a goal from the queue, rather than when first seeing a goal neighbor.</li>
+<li>Do not compare equal-priority heap tuples containing incompatible node-label types. A counter can break ties for general objects; integer IDs work for these examples.</li>
+<li>Be explicit about source=goal, absent nodes and disconnected goals.</li>
+<li>The lecture's <code>Heap Sort/BFS</code> heading names two separate algorithms; BFS is not heap-based sorting.</li>
+<li>File names spell hypergraph as <code>hyprgraph</code>; use the supplied spelling when opening them.</li>
+<li>Report numerical route costs with a tolerance when checking floating-point results.</li>
+</ul>
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-14">
+<figcaption><strong>Assignment small graph: BFS output</strong><p>Actual seeded 15-node in-class graph, source 0 and goal 13; increasing neighbor IDs; stop when the goal is processed.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-14-title graph-output-14-desc">
+<title id="graph-output-14-title">Assignment small graph: BFS output</title>
+<desc id="graph-output-14-desc">Actual seeded 15-node in-class graph, source 0 and goal 13; increasing neighbor IDs; stop when the goal is processed. Nodes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]. Edges: [(0, 1), (0, 3), (0, 9), (1, 3), (1, 7), (2, 3), (2, 4), (2, 10), (3, 4), (3, 11), (3, 14), (4, 7), (4, 11), (5, 7), (5, 10), (5, 11), (5, 12), (5, 14), (6, 8), (6, 11), (6, 12), (7, 8), (9, 11), (12, 13), (12, 14)].</desc>
+<defs><marker id="graph-output-14-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 521.0 81.8 Q 532.6 106.9 542.1 127.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 490.5 72.6 Q 436.3 106.1 386.3 137.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 534.9 61.1 Q 570.3 62.6 600.8 63.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 530.2 153.7 Q 457.9 153.1 390.7 152.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 545.5 176.2 Q 528.4 220.4 513.1 259.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 225.8 246.7 Q 283.9 206.3 337.9 168.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 230.0 258.0 Q 293.0 251.7 351.0 245.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 190.7 278.8 Q 172.6 300.2 157.8 317.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 366.4 175.8 Q 370.8 197.6 374.2 214.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 385.3 156.2 Q 413.9 160.9 437.5 164.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 337.9 155.2 Q 265.5 164.2 198.2 172.5" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 402.5 251.1 Q 441.2 265.0 475.3 277.2" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 398.1 227.5 Q 423.0 206.3 444.1 188.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 318.0 260.3 Q 398.4 271.9 473.9 282.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 273.1 268.2 Q 216.7 298.4 164.7 326.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 315.6 246.0 Q 380.2 213.2 440.3 182.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 284.4 235.0 Q 273.2 210.2 264.0 190.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 274.1 243.8 Q 231.8 216.5 193.8 191.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 520.2 252.2 Q 567.7 285.0 611.1 315.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 489.8 217.0 Q 483.3 204.0 479.1 195.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 477.5 231.6 Q 376.3 201.1 279.9 172.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 525.3 294.6 Q 568.8 309.2 607.5 322.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 609.5 78.1 Q 547.9 117.4 490.6 153.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 230.4 153.3 Q 158.5 119.4 91.2 87.7" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 228.4 167.2 Q 210.8 169.8 198.1 171.8" fill="none" stroke="#c34f15" stroke-width="5"/>
+<circle cx="510.9" cy="60.0" r="23" class="graph-node source" data-node="0"/><text x="510.9" y="65.0" text-anchor="middle" class="node-label">0</text>
+<text x="510.9" y="102.0" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="554.2" cy="153.9" r="23" class="graph-node ordinary" data-node="1"/><text x="554.2" y="158.9" text-anchor="middle" class="node-label">1</text>
+<text x="554.2" y="195.9" text-anchor="middle" class="visit-label">visit 2</text>
+<circle cx="206.1" cy="260.4" r="23" class="graph-node ordinary" data-node="2"/><text x="206.1" y="265.4" text-anchor="middle" class="node-label">2</text>
+<text x="206.1" y="302.4" text-anchor="middle" class="visit-label">visit 6</text>
+<circle cx="361.7" cy="152.3" r="23" class="graph-node ordinary" data-node="3"/><text x="361.7" y="157.3" text-anchor="middle" class="node-label">3</text>
+<text x="361.7" y="194.3" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="379.9" cy="243.0" r="23" class="graph-node ordinary" data-node="4"/><text x="379.9" y="248.0" text-anchor="middle" class="node-label">4</text>
+<text x="379.9" y="285.0" text-anchor="middle" class="visit-label">visit 7</text>
+<circle cx="294.2" cy="256.8" r="23" class="graph-node ordinary" data-node="5"/><text x="294.2" y="261.8" text-anchor="middle" class="node-label">5</text>
+<text x="294.2" y="298.8" text-anchor="middle" class="visit-label">visit 10</text>
+<circle cx="500.5" cy="238.5" r="23" class="graph-node ordinary" data-node="6"/><text x="500.5" y="243.5" text-anchor="middle" class="node-label">6</text>
+<text x="500.5" y="280.5" text-anchor="middle" class="visit-label">visit 13</text>
+<circle cx="502.6" cy="286.9" r="23" class="graph-node ordinary" data-node="7"/><text x="502.6" y="291.9" text-anchor="middle" class="node-label">7</text>
+<text x="502.6" y="328.9" text-anchor="middle" class="visit-label">visit 5</text>
+<circle cx="635.0" cy="331.5" r="23" class="graph-node ordinary" data-node="8"/><text x="635.0" y="336.5" text-anchor="middle" class="node-label">8</text>
+<text x="635.0" y="373.5" text-anchor="middle" class="visit-label">visit 11</text>
+<circle cx="629.7" cy="65.2" r="23" class="graph-node ordinary" data-node="9"/><text x="629.7" y="70.2" text-anchor="middle" class="node-label">9</text>
+<text x="629.7" y="107.2" text-anchor="middle" class="visit-label">visit 4</text>
+<circle cx="139.2" cy="340.0" r="23" class="graph-node ordinary" data-node="10"/><text x="139.2" y="345.0" text-anchor="middle" class="node-label">10</text>
+<text x="139.2" y="382.0" text-anchor="middle" class="visit-label">visit 12</text>
+<circle cx="466.1" cy="169.5" r="23" class="graph-node ordinary" data-node="11"/><text x="466.1" y="174.5" text-anchor="middle" class="node-label">11</text>
+<text x="466.1" y="211.5" text-anchor="middle" class="visit-label">visit 8</text>
+<circle cx="252.1" cy="163.6" r="23" class="graph-node ordinary" data-node="12"/><text x="252.1" y="168.6" text-anchor="middle" class="node-label">12</text>
+<text x="252.1" y="205.6" text-anchor="middle" class="visit-label">visit 14</text>
+<circle cx="65.0" cy="75.3" r="23" class="graph-node goal" data-node="13"/><text x="65.0" y="80.3" text-anchor="middle" class="node-label">13</text>
+<text x="65.0" y="117.3" text-anchor="middle" class="visit-label">visit 15</text>
+<circle cx="169.4" cy="176.1" r="23" class="graph-node ordinary" data-node="14"/><text x="169.4" y="181.1" text-anchor="middle" class="node-label">14</text>
+<text x="169.4" y="218.1" text-anchor="middle" class="visit-label">visit 9</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 3 → 14 → 12 → 13  · <strong>Hops:</strong> 4</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 1 → 3 → 9 → 7 → 2 → 4 → 11 → 14 → 5 → 8 → 10 → 6 → 12 → 13</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "1", "3", "9", "7", "2", "4", "11", "14", "5", "8", "10", "6", "12", "13"]</script>
+</figure><figure class="graph-output" id="graph-output-15">
+<figcaption><strong>Assignment small graph: DFS output</strong><p>The same graph and layout. Smallest unvisited neighbor first; compare the returned path with the BFS path.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-15-title graph-output-15-desc">
+<title id="graph-output-15-title">Assignment small graph: DFS output</title>
+<desc id="graph-output-15-desc">The same graph and layout. Smallest unvisited neighbor first; compare the returned path with the BFS path. Nodes: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14]. Edges: [(0, 1), (0, 3), (0, 9), (1, 3), (1, 7), (2, 3), (2, 4), (2, 10), (3, 4), (3, 11), (3, 14), (4, 7), (4, 11), (5, 7), (5, 10), (5, 11), (5, 12), (5, 14), (6, 8), (6, 11), (6, 12), (7, 8), (9, 11), (12, 13), (12, 14)].</desc>
+<defs><marker id="graph-output-15-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 521.0 81.8 Q 532.6 106.9 542.1 127.5" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 490.5 72.6 Q 436.3 106.1 386.3 137.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 534.9 61.1 Q 570.3 62.6 600.8 63.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 530.2 153.7 Q 457.9 153.1 390.7 152.5" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 545.5 176.2 Q 528.4 220.4 513.1 259.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 225.8 246.7 Q 283.9 206.3 337.9 168.8" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 230.0 258.0 Q 293.0 251.7 351.0 245.9" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 190.7 278.8 Q 172.6 300.2 157.8 317.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 366.4 175.8 Q 370.8 197.6 374.2 214.6" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 385.3 156.2 Q 413.9 160.9 437.5 164.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 337.9 155.2 Q 265.5 164.2 198.2 172.5" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 402.5 251.1 Q 441.2 265.0 475.3 277.2" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 398.1 227.5 Q 423.0 206.3 444.1 188.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 318.0 260.3 Q 398.4 271.9 473.9 282.8" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 273.1 268.2 Q 216.7 298.4 164.7 326.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 315.6 246.0 Q 380.2 213.2 440.3 182.6" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 284.4 235.0 Q 273.2 210.2 264.0 190.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 274.1 243.8 Q 231.8 216.5 193.8 191.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 520.2 252.2 Q 567.7 285.0 611.1 315.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 489.8 217.0 Q 483.3 204.0 479.1 195.5" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 477.5 231.6 Q 376.3 201.1 279.9 172.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 525.3 294.6 Q 568.8 309.2 607.5 322.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 609.5 78.1 Q 547.9 117.4 490.6 153.9" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 230.4 153.3 Q 158.5 119.4 91.2 87.7" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 228.4 167.2 Q 210.8 169.8 198.1 171.8" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<circle cx="510.9" cy="60.0" r="23" class="graph-node source" data-node="0"/><text x="510.9" y="65.0" text-anchor="middle" class="node-label">0</text>
+<text x="510.9" y="102.0" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="554.2" cy="153.9" r="23" class="graph-node ordinary" data-node="1"/><text x="554.2" y="158.9" text-anchor="middle" class="node-label">1</text>
+<text x="554.2" y="195.9" text-anchor="middle" class="visit-label">visit 2</text>
+<circle cx="206.1" cy="260.4" r="23" class="graph-node ordinary" data-node="2"/><text x="206.1" y="265.4" text-anchor="middle" class="node-label">2</text>
+<text x="206.1" y="302.4" text-anchor="middle" class="visit-label">visit 4</text>
+<circle cx="361.7" cy="152.3" r="23" class="graph-node ordinary" data-node="3"/><text x="361.7" y="157.3" text-anchor="middle" class="node-label">3</text>
+<text x="361.7" y="194.3" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="379.9" cy="243.0" r="23" class="graph-node ordinary" data-node="4"/><text x="379.9" y="248.0" text-anchor="middle" class="node-label">4</text>
+<text x="379.9" y="285.0" text-anchor="middle" class="visit-label">visit 5</text>
+<circle cx="294.2" cy="256.8" r="23" class="graph-node ordinary" data-node="5"/><text x="294.2" y="261.8" text-anchor="middle" class="node-label">5</text>
+<text x="294.2" y="298.8" text-anchor="middle" class="visit-label">visit 7</text>
+<circle cx="500.5" cy="238.5" r="23" class="graph-node ordinary" data-node="6"/><text x="500.5" y="243.5" text-anchor="middle" class="node-label">6</text>
+<text x="500.5" y="280.5" text-anchor="middle" class="visit-label">visit 10</text>
+<circle cx="502.6" cy="286.9" r="23" class="graph-node ordinary" data-node="7"/><text x="502.6" y="291.9" text-anchor="middle" class="node-label">7</text>
+<text x="502.6" y="328.9" text-anchor="middle" class="visit-label">visit 6</text>
+<circle cx="635.0" cy="331.5" r="23" class="graph-node ordinary" data-node="8"/><text x="635.0" y="336.5" text-anchor="middle" class="node-label">8</text>
+<text x="635.0" y="373.5" text-anchor="middle" class="visit-label">visit 11</text>
+<circle cx="629.7" cy="65.2" r="23" class="graph-node ordinary" data-node="9"/><text x="629.7" y="70.2" text-anchor="middle" class="node-label">9</text>
+<circle cx="139.2" cy="340.0" r="23" class="graph-node ordinary" data-node="10"/><text x="139.2" y="345.0" text-anchor="middle" class="node-label">10</text>
+<text x="139.2" y="382.0" text-anchor="middle" class="visit-label">visit 8</text>
+<circle cx="466.1" cy="169.5" r="23" class="graph-node ordinary" data-node="11"/><text x="466.1" y="174.5" text-anchor="middle" class="node-label">11</text>
+<text x="466.1" y="211.5" text-anchor="middle" class="visit-label">visit 9</text>
+<circle cx="252.1" cy="163.6" r="23" class="graph-node ordinary" data-node="12"/><text x="252.1" y="168.6" text-anchor="middle" class="node-label">12</text>
+<text x="252.1" y="205.6" text-anchor="middle" class="visit-label">visit 12</text>
+<circle cx="65.0" cy="75.3" r="23" class="graph-node goal" data-node="13"/><text x="65.0" y="80.3" text-anchor="middle" class="node-label">13</text>
+<text x="65.0" y="117.3" text-anchor="middle" class="visit-label">visit 13</text>
+<circle cx="169.4" cy="176.1" r="23" class="graph-node ordinary" data-node="14"/><text x="169.4" y="181.1" text-anchor="middle" class="node-label">14</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 1 → 3 → 2 → 4 → 7 → 5 → 11 → 6 → 12 → 13  · <strong>Hops:</strong> 10</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 1 → 3 → 2 → 4 → 7 → 5 → 10 → 11 → 6 → 8 → 12 → 13</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "1", "3", "2", "4", "7", "5", "10", "11", "6", "8", "12", "13"]</script>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h2 id="17-coding-practice-try-before-opening-solutions">17. Coding practice: try before opening solutions</h2>
+<h3>A. Shortest-hop path in a cyclic graph</h3>
+<p>For <code>{0:[1,2], 1:[0,3], 2:[0,3], 3:[1,2]}</code>, find a shortest-hop path from 0 to 3, its hop count and expansion order. Use increasing neighbor order and stop when the goal is popped.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">g = {0:[1,2], 1:[0,3], 2:[0,3], 3:[1,2]}
+path, order = bfs(g, 0, 3)
+print(path)        # [0,1,3]
+print(len(path)-1) # 2
+print(order)       # [0,1,2,3]
+</code></pre>
+<p>Node 3 is discovered from 1, so exploring 2 does not overwrite its parent.</p>
+</details>
+
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-16">
+<figcaption><strong>Practice A output: BFS on a cycle</strong><p>The highlighted path and numbered expansions match the solution above.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-16-title graph-output-16-desc">
+<title id="graph-output-16-title">Practice A output: BFS on a cycle</title>
+<desc id="graph-output-16-desc">The highlighted path and numbered expansions match the solution above. Nodes: [0, 1, 2, 3]. Edges: [(0, 1), (0, 2), (1, 3), (2, 3)].</desc>
+<defs><marker id="graph-output-16-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 576.7 316.7 Q 602.9 214.5 627.8 117.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 546.8 338.7 Q 317.9 325.8 94.0 313.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 611.0 87.5 Q 381.6 74.5 157.2 61.7" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 70.9 288.4 Q 96.6 185.8 121.2 88.1" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<circle cx="570.8" cy="340.0" r="23" class="graph-node source" data-node="0"/><text x="570.8" y="345.0" text-anchor="middle" class="node-label">0</text>
+<text x="570.8" y="382.0" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="635.0" cy="88.9" r="23" class="graph-node ordinary" data-node="1"/><text x="635.0" y="93.9" text-anchor="middle" class="node-label">1</text>
+<text x="635.0" y="130.9" text-anchor="middle" class="visit-label">visit 2</text>
+<circle cx="65.0" cy="311.7" r="23" class="graph-node ordinary" data-node="2"/><text x="65.0" y="316.7" text-anchor="middle" class="node-label">2</text>
+<text x="65.0" y="353.7" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="128.3" cy="60.0" r="23" class="graph-node goal" data-node="3"/><text x="128.3" y="65.0" text-anchor="middle" class="node-label">3</text>
+<text x="128.3" y="102.0" text-anchor="middle" class="visit-label">visit 4</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 1 → 3  · <strong>Hops:</strong> 2</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 1 → 2 → 3</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "1", "2", "3"]</script>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h3>B. Explain a DFS output</h3>
+<p>For <code>{0:[1,2], 1:[0,2,3], 2:[0,1], 3:[1]}</code>, trace the section 9 DFS from 0 to 3. Explain why 2 is reached through 1.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">g = {0:[1,2], 1:[0,2,3], 2:[0,1], 3:[1]}
+path, order = dfs(g, 0, 3)
+print(path)  # [0,1,3]
+print(order) # [0,1,2,3]
+</code></pre>
+<p>The candidate <code>(2,1)</code> is above the earlier <code>(2,0)</code> on the stack. It is accepted first, so parent[2]=1. The old candidate is skipped later if it is popped.</p>
+</details>
+
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-17">
+<figcaption><strong>Practice B output: DFS accepts node 2 through node 1</strong><p>The highlighted path and numbered expansions match the solution above.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-17-title graph-output-17-desc">
+<title id="graph-output-17-title">Practice B output: DFS accepts node 2 through node 1</title>
+<desc id="graph-output-17-desc">The highlighted path and numbered expansions match the solution above. Nodes: [0, 1, 2, 3]. Edges: [(0, 1), (0, 2), (1, 2), (1, 3)].</desc>
+<defs><marker id="graph-output-17-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 611.1 139.3 Q 495.9 148.0 385.7 156.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<path d="M 626.1 159.8 Q 594.8 238.7 565.2 313.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 374.5 174.7 Q 455.7 249.2 533.2 320.4" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 334.1 150.8 Q 210.9 109.2 92.5 69.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<circle cx="635.0" cy="137.5" r="23" class="graph-node source" data-node="0"/><text x="635.0" y="142.5" text-anchor="middle" class="node-label">0</text>
+<text x="635.0" y="179.5" text-anchor="middle" class="visit-label">visit 1</text>
+<circle cx="356.8" cy="158.5" r="23" class="graph-node ordinary" data-node="1"/><text x="356.8" y="163.5" text-anchor="middle" class="node-label">1</text>
+<text x="356.8" y="200.5" text-anchor="middle" class="visit-label">visit 2</text>
+<circle cx="554.5" cy="340.0" r="23" class="graph-node ordinary" data-node="2"/><text x="554.5" y="345.0" text-anchor="middle" class="node-label">2</text>
+<text x="554.5" y="382.0" text-anchor="middle" class="visit-label">visit 3</text>
+<circle cx="65.0" cy="60.0" r="23" class="graph-node goal" data-node="3"/><text x="65.0" y="65.0" text-anchor="middle" class="node-label">3</text>
+<text x="65.0" y="102.0" text-anchor="middle" class="visit-label">visit 4</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 1 → 3  · <strong>Hops:</strong> 2</p>
+<p class="graph-result"><strong>Expansion order:</strong> 0 → 1 → 2 → 3</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+<div class="graph-controls"><button type="button" data-action="back">Previous</button><button type="button" data-action="next">Next expansion</button><button type="button" data-action="reset">Reset</button><output aria-live="polite">0 nodes expanded. Press Next expansion.</output></div><script type="application/json" class="graph-order">["0", "1", "2", "3"]</script>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h3>C. Minimum hops versus minimum cost</h3>
+<p>For edges <code>0—1:8</code>, <code>0—2:2</code>, <code>2—1:2</code>, compare BFS and Dijkstra from 0 to 1.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">g = {0:[1,2], 1:[0,2], 2:[0,1]}
+w = {0:{1:8,2:2}, 1:{0:8,2:2}, 2:{0:2,1:2}}
+print(bfs(g, 0, 1)[0])        # [0,1]: 1 hop, cost 8
+print(dijkstra(w, 0, 1)[:2])  # ([0,2,1], 4): 2 hops, cost 4
+</code></pre>
+</details>
+
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-18">
+<figcaption><strong>Practice C: BFS chooses the direct edge</strong><p>One hop, total cost 8.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-18-title graph-output-18-desc">
+<title id="graph-output-18-title">Practice C: BFS chooses the direct edge</title>
+<desc id="graph-output-18-desc">One hop, total cost 8. Nodes: [0, 1, 2]. Edges: [(0, 1), (0, 2), (1, 2)].</desc>
+<defs><marker id="graph-output-18-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 340.0 Q 350.0 340.0 606.0 340.0" fill="none" stroke="#c34f15" stroke-width="5"/>
+<rect x="335.0" y="328.0" width="30" height="24" rx="5" fill="white"/><text x="350.0" y="345.0" text-anchor="middle" class="edge-label">8</text>
+<path d="M 82.1 323.2 Q 207.5 200.0 329.3 80.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="192.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="207.5" y="205.0" text-anchor="middle" class="edge-label">2</text>
+<path d="M 617.9 323.2 Q 492.5 200.0 370.7 80.3" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="477.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="492.5" y="205.0" text-anchor="middle" class="edge-label">2</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node source" data-node="0"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="635.0" cy="340.0" r="23" class="graph-node goal" data-node="1"/><text x="635.0" y="345.0" text-anchor="middle" class="node-label">1</text>
+<circle cx="350.0" cy="60.0" r="23" class="graph-node ordinary" data-node="2"/><text x="350.0" y="65.0" text-anchor="middle" class="node-label">2</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 1  · <strong>Hops:</strong> 1</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+</figure><figure class="graph-output" id="graph-output-19">
+<figcaption><strong>Practice C: Dijkstra chooses the cheaper route</strong><p>Two hops, total cost 4.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-19-title graph-output-19-desc">
+<title id="graph-output-19-title">Practice C: Dijkstra chooses the cheaper route</title>
+<desc id="graph-output-19-desc">Two hops, total cost 4. Nodes: [0, 1, 2]. Edges: [(0, 1), (0, 2), (1, 2)].</desc>
+<defs><marker id="graph-output-19-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 340.0 Q 350.0 340.0 606.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<rect x="335.0" y="328.0" width="30" height="24" rx="5" fill="white"/><text x="350.0" y="345.0" text-anchor="middle" class="edge-label">8</text>
+<path d="M 82.1 323.2 Q 207.5 200.0 329.3 80.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<rect x="192.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="207.5" y="205.0" text-anchor="middle" class="edge-label">2</text>
+<path d="M 617.9 323.2 Q 492.5 200.0 370.7 80.3" fill="none" stroke="#c34f15" stroke-width="5"/>
+<rect x="477.5" y="188.0" width="30" height="24" rx="5" fill="white"/><text x="492.5" y="205.0" text-anchor="middle" class="edge-label">2</text>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node source" data-node="0"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="635.0" cy="340.0" r="23" class="graph-node goal" data-node="1"/><text x="635.0" y="345.0" text-anchor="middle" class="node-label">1</text>
+<circle cx="350.0" cy="60.0" r="23" class="graph-node ordinary" data-node="2"/><text x="350.0" y="65.0" text-anchor="middle" class="node-label">2</text>
+</svg>
+<p class="graph-result"><strong>Path:</strong> 0 → 2 → 1  · <strong>Hops:</strong> 2</p>
+<p class="graph-legend">Green = source · Purple = goal · Orange edges = returned path. “Visit” numbers show expansion order, not path position.</p>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h3>D. Count nodes and undirected edges</h3>
+<p>For <code>{0:[1], 1:[0,2], 2:[1], 3:[]}</code>, count nodes and edges. Does isolated node 3 belong to the graph?</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">g = {0:[1], 1:[0,2], 2:[1], 3:[]}
+V = len(g)
+E = sum(len(vs) for vs in g.values()) // 2
+print(V, E) # 4 2
+</code></pre>
+<p>There are two components. Isolated nodes are still nodes.</p>
+</details>
+
+<!-- WEEK6-GRAPH-START -->
+<figure class="graph-output" id="graph-output-20">
+<figcaption><strong>Practice D output: an isolated node still counts</strong><p>4 nodes, 2 edges and 2 components; node 3 has degree zero.</p></figcaption>
+<svg viewBox="0 0 700 400" role="img" aria-labelledby="graph-output-20-title graph-output-20-desc">
+<title id="graph-output-20-title">Practice D output: an isolated node still counts</title>
+<desc id="graph-output-20-desc">4 nodes, 2 edges and 2 components; node 3 has degree zero. Nodes: [0, 1, 2, 3]. Edges: [(0, 1), (1, 2)].</desc>
+<defs><marker id="graph-output-20-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="context-stroke"/></marker></defs>
+<path d="M 89.0 340.0 Q 207.5 340.0 321.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<path d="M 374.0 340.0 Q 492.5 340.0 606.0 340.0" fill="none" stroke="#7b8b9c" stroke-width="2"/>
+<circle cx="65.0" cy="340.0" r="23" class="graph-node ordinary" data-node="0"/><text x="65.0" y="345.0" text-anchor="middle" class="node-label">0</text>
+<circle cx="350.0" cy="340.0" r="23" class="graph-node ordinary" data-node="1"/><text x="350.0" y="345.0" text-anchor="middle" class="node-label">1</text>
+<circle cx="635.0" cy="340.0" r="23" class="graph-node ordinary" data-node="2"/><text x="635.0" y="345.0" text-anchor="middle" class="node-label">2</text>
+<circle cx="350.0" cy="60.0" r="23" class="graph-node ordinary" data-node="3"/><text x="350.0" y="65.0" text-anchor="middle" class="node-label">3</text>
+</svg>
+</figure>
+<!-- WEEK6-GRAPH-END -->
+<h3>E. Implement a reusable path validator</h3>
+<p>Check that a returned path starts/ends correctly and every consecutive pair is an edge. Explain why validity alone does not prove optimality.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">def valid_path(graph, path, start, goal):
+    return bool(path) and path[0] == start and path[-1] == goal and all(
+        v in graph[u] for u,v in zip(path, path[1:])
+    )
+
+g = {0:[1], 1:[0,2], 2:[1]}
+print(valid_path(g, [0,1,2], 0, 2)) # True
+print(valid_path(g, [0,2], 0, 2))   # False
+</code></pre>
+<p>A valid path can be longer or more expensive than another valid path. Verify cost/hop optimality independently.</p>
+</details>
+
+<h3>F. Heapsort and annealing calculations</h3>
+<p>Sort <code>[5,1,5,-2]</code> using in-place heapsort. Then calculate whether a worse move with delta=3, T=2 is accepted if the uniform random draw is 0.2.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">print(heap_sort_inplace([5,1,5,-2])) # [-2,1,5,5]
+p = acceptance_probability(3, 2)
+print(round(p, 3)) # 0.223
+print(0.2 &lt; p)     # True: accept
+</code></pre>
+<p>Compare the random draw with the probability; do not round before making the comparison.</p>
+</details>
+
+<h2 id="18-mcqs-and-output-questions">18. MCQs and output questions</h2>
+<p>Choose one option per question. Work through queues/stacks on paper when needed.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>#</th>
+  <th>Question</th>
+  <th>Options</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>1</td>
+  <td>A 4-node undirected clique has how many edges?</td>
+  <td>A 4; B 6; C 8; D 12</td>
+</tr>
+<tr>
+  <td>2</td>
+  <td>Adjacency-matrix space is?</td>
+  <td>A O(V); B Θ(V²); C O(E); D O(log V)</td>
+</tr>
+<tr>
+  <td>3</td>
+  <td>An undirected graph with 7 edges has degree sum?</td>
+  <td>A 7; B 14; C 49; D depends on connectivity</td>
+</tr>
+<tr>
+  <td>4</td>
+  <td>BFS uses?</td>
+  <td>A FIFO queue; B LIFO stack; C min-heap always; D sorted array only</td>
+</tr>
+<tr>
+  <td>5</td>
+  <td>BFS guarantees a shortest path by what criterion in an unweighted graph?</td>
+  <td>A arbitrary weighted cost; B number of edges; C Euclidean length; D node ID</td>
+</tr>
+<tr>
+  <td>6</td>
+  <td>Best time to mark a BFS node discovered?</td>
+  <td>A when enqueued; B only after search ends; C never; D after every edge scan</td>
+</tr>
+<tr>
+  <td>7</td>
+  <td>To pop smallest DFS neighbor first, push neighbors in what order?</td>
+  <td>A increasing; B decreasing; C random; D insertion order always</td>
+</tr>
+<tr>
+  <td>8</td>
+  <td><code>[2,4,7,9]</code> contains how many hops?</td>
+  <td>A 4; B 3; C 2; D 9</td>
+</tr>
+<tr>
+  <td>9</td>
+  <td>Does DFS always find the minimum-hop path?</td>
+  <td>A yes; B no; C only if recursive; D only if iterative</td>
+</tr>
+<tr>
+  <td>10</td>
+  <td><code>heapq.heapify</code> construction time?</td>
+  <td>A Θ(n); B Θ(n²); C Θ(log n); D Θ(1)</td>
+</tr>
+<tr>
+  <td>11</td>
+  <td>Min-heap guarantees?</td>
+  <td>A entire array sorted; B root is a smallest item; C children sorted left to right; D all leaves equal</td>
+</tr>
+<tr>
+  <td>12</td>
+  <td>In-place ascending heapsort usually builds?</td>
+  <td>A min-heap; B max-heap; C BFS queue; D adjacency matrix</td>
+</tr>
+<tr>
+  <td>13</td>
+  <td><code>3n+5</code> is tightly bounded by?</td>
+  <td>A Θ(n); B Θ(n²); C Θ(log n); D Θ(1)</td>
+</tr>
+<tr>
+  <td>14</td>
+  <td>Big-O means?</td>
+  <td>A worst case by definition; B asymptotic upper bound; C exact runtime; D lower bound</td>
+</tr>
+<tr>
+  <td>15</td>
+  <td>n compared with n² satisfies?</td>
+  <td>A n=ω(n²); B n=Θ(n²); C n=o(n²); D none</td>
+</tr>
+<tr>
+  <td>16</td>
+  <td>Standard Dijkstra permits which weights?</td>
+  <td>A negative weights freely; B nonnegative weights; C only ones; D only integer weights</td>
+</tr>
+<tr>
+  <td>17</td>
+  <td>Dijkstra may safely stop at the goal when?</td>
+  <td>A first seeing its ID; B first discovering any route to it; C accepting its minimum-cost heap entry; D after first edge</td>
+</tr>
+<tr>
+  <td>18</td>
+  <td>A* priority is?</td>
+  <td>A h−g; B g+h; C g*h; D node degree</td>
+</tr>
+<tr>
+  <td>19</td>
+  <td>An admissible heuristic?</td>
+  <td>A never overestimates true remaining cost; B always equals it; C always overestimates; D ignores goal</td>
+</tr>
+<tr>
+  <td>20</td>
+  <td>A* with h=0 has which priority rule?</td>
+  <td>A DFS; B Dijkstra; C heapsort; D annealing</td>
+</tr>
+<tr>
+  <td>21</td>
+  <td>Jaccard for sets <code>{1,2,3}</code> and <code>{2,3,4}</code>?</td>
+  <td>A 2/6; B 2/4; C 3/4; D 1</td>
+</tr>
+<tr>
+  <td>22</td>
+  <td>Friction weight when J=0?</td>
+  <td>A 0; B 1; C 10; D 11</td>
+</tr>
+<tr>
+  <td>23</td>
+  <td>A 4-node hyperedge creates how many pair combinations?</td>
+  <td>A 4; B 6; C 8; D 16</td>
+</tr>
+<tr>
+  <td>24</td>
+  <td>For a worse annealing move, raising T does what?</td>
+  <td>A decreases acceptance; B increases acceptance probability; C guarantees rejection; D guarantees optimum</td>
+</tr>
+<tr>
+  <td>25</td>
+  <td>A finite simulated annealing run guarantees a global optimum?</td>
+  <td>A always; B no; C if seeded; D if the temperature starts high</td>
+</tr>
+</tbody>
+</table></div>
+<details>
+<summary>Answer key with explanations</summary>
+
+<ol>
+<li><strong>B</strong> — 4×3/2 = 6.</li>
+<li><strong>B</strong> — V rows and V columns.</li>
+<li><strong>B</strong> — every edge contributes two degree incidences.</li>
+<li><strong>A</strong> — first discovered waits ahead of later discoveries.</li>
+<li><strong>B</strong> — all edges have equal hop cost.</li>
+<li><strong>A</strong> — prevents duplicate queue insertions.</li>
+<li><strong>B</strong> — LIFO reverses the push order.</li>
+<li><strong>B</strong> — four nodes form three transitions.</li>
+<li><strong>B</strong> — branch order is not distance order.</li>
+<li><strong>A</strong> — bottom-up heap construction is linear.</li>
+<li><strong>B</strong> — the heap property is weaker than full sorting.</li>
+<li><strong>B</strong> — move the largest remaining element to the end.</li>
+<li><strong>A</strong> — ignore constants and lower-order terms for tight growth.</li>
+<li><strong>B</strong> — case selection is a separate idea.</li>
+<li><strong>C</strong> — n/n² tends to zero.</li>
+<li><strong>B</strong> — negative edges break the settled-distance guarantee.</li>
+<li><strong>C</strong> — a first-discovered route may not be cheapest.</li>
+<li><strong>B</strong> — cost so far plus estimated remaining cost.</li>
+<li><strong>A</strong> — h≤true remaining distance.</li>
+<li><strong>B</strong> — priority becomes g alone.</li>
+<li><strong>B</strong> — intersection size 2; union size 4.</li>
+<li><strong>D</strong> — 1+floor(10) = 11.</li>
+<li><strong>B</strong> — choose two out of four.</li>
+<li><strong>B</strong> — exp(−delta/T) rises as positive T rises.</li>
+<li><strong>B</strong> — a finite stochastic run need not find the global best.</li>
+</ol>
+</details>
+
+<h2 id="19-quick-revision-and-a-practical-study-plan">19. Quick revision and a practical study plan</h2>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Trigger in a question</th>
+  <th>What to remember</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Unweighted minimum hops</td>
+  <td>BFS, queue, discovery on enqueue</td>
+</tr>
+<tr>
+  <td>Follow deepest branch</td>
+  <td>DFS, stack, reverse neighbor pushes</td>
+</tr>
+<tr>
+  <td>Nonnegative weighted minimum cost</td>
+  <td>Dijkstra, relaxation, min g</td>
+</tr>
+<tr>
+  <td>Estimated remaining cost</td>
+  <td>A*, min g+h, check heuristic assumptions</td>
+</tr>
+<tr>
+  <td>Path reconstruction</td>
+  <td>Parents backwards, reverse once</td>
+</tr>
+<tr>
+  <td>Graph complexity</td>
+  <td>Name V, E, representation and neighbor-ordering cost</td>
+</tr>
+<tr>
+  <td>Heap</td>
+  <td>Root extremum; array is not fully sorted</td>
+</tr>
+<tr>
+  <td>Heapsort</td>
+  <td>Build heap O(n), repeated removals O(n log n)</td>
+</tr>
+<tr>
+  <td>O versus Θ</td>
+  <td>Upper bound versus tight bound</td>
+</tr>
+<tr>
+  <td>o versus ω</td>
+  <td>Strictly slower versus strictly faster growth</td>
+</tr>
+<tr>
+  <td>Jaccard</td>
+  <td>Shared neighbors / distinct combined neighbors</td>
+</tr>
+<tr>
+  <td>Annealing</td>
+  <td>Improvements accepted; worse moves sometimes accepted</td>
+</tr>
+</tbody>
+</table></div>
+<p>First pass: read sections 2–11 and trace BFS/DFS without running code. Second pass: implement path reconstruction, BFS, DFS and heapsort from memory, then compare results. Third pass: study the weighted-search extensions and annealing, solve the coding tasks, and explain the wrong MCQ options.</p>
+<p>Before submitting exam code, try a one-node graph, an unreachable goal, a cycle and two routes of different costs. Check path validity separately from optimality. State whether expansion counts include the destination. A small written trace can reveal errors faster than staring at the whole program.</p>
+<h2 id="20-sources-and-scope">20. Sources and scope</h2>
+<p>Course materials used:</p>
+<ul>
+<li><code>Lectures/Week 6/Graphs_sorting_searching_and_traversal.ipynb</code></li>
+<li><code>Lectures/Week 6/Graphs_sorting_searching_and_traversal_post_lecture.ipynb</code></li>
+<li>All three supplied small graph text files, with comparison to their formats</li>
+<li><code>Assignment/DA5301W-Assignment-2/InClass/DA5301W_Assignment_2_InClass.pdf</code></li>
+<li><code>Assignment/DA5301W-Assignment-2/InClass/DA5301W_Assignment_2_InClass_Starter.ipynb</code></li>
+<li><code>Assignment/DA5301W-Assignment-2/TakeHome/DA5301W___TakeHome_Assignment.pdf</code></li>
+<li><code>Assignment/DA5301W-Assignment-2/TakeHome/DA5301W-2_takehome_starter.ipynb</code></li>
+</ul>
+<p>Official Python heap documentation was checked for heap invariants and construction. NetworkX traversal and A* documentation were checked for neighbor ordering and heuristic assumptions. The Jaccard triangle-inequality argument uses Sven Kosub's research paper; the quantized path-bound argument in section 14 is a derivation for the assignment formula.</p>
+<p>Reference addresses are given as text for offline notes; prefix with <code>https://</code> when opening them:</p>
+<pre><code class="language-text">docs.python.org/3/library/heapq.html
+networkx.org/documentation/stable/reference/algorithms/traversal.html
+networkx.org/documentation/stable/reference/algorithms/generated/networkx.algorithms.shortest_paths.astar.astar_path.html
+arxiv.org/abs/1612.02696
+</code></pre>
+<p>The medium graph files are additional practice inputs. The external road/Facebook datasets are not required for the small examples here, and no uncomputed benchmark costs or traversal counts are presented as verified results.</p>
+</main>
+</div><script>
+const answers = [...document.querySelectorAll('details')];
+const toggle = document.getElementById('answers');
+toggle.addEventListener('click', () => {
+  const open = answers.some(item => !item.open);
+  answers.forEach(item => item.open = open);
+  toggle.textContent = open ? 'Collapse all answers' : 'Expand all answers';
+});
+document.getElementById('print').addEventListener('click', () => window.print());
+let states;
+window.addEventListener('beforeprint', () => { states = answers.map(item => item.open); answers.forEach(item => item.open = true); });
+window.addEventListener('afterprint', () => { if(states) answers.forEach((item,index) => item.open = states[index]); });
+</script><script id="week6-graph-script">
+document.querySelectorAll('.graph-output').forEach(figure => {
+ const data=figure.querySelector('.graph-order'); if(!data) return;
+ const order=JSON.parse(data.textContent), nodes=[...figure.querySelectorAll('.graph-node')];
+ const status=figure.querySelector('output'); let step=0;
+ const render=()=>{
+   nodes.forEach(node=>{
+     const index=order.indexOf(node.dataset.node);
+     node.classList.toggle('expanded',index>=0 && index<step);
+     node.classList.toggle('current',index>=0 && index===step-1);
+   });
+   status.textContent=step===0 ? '0 nodes expanded. Press Next expansion.' :
+     `Step ${step}/${order.length}: expanded node ${order[step-1]}. Visited: ${order.slice(0,step).join(' → ')}.`;
+   figure.querySelector('[data-action="back"]').disabled=step===0;
+   figure.querySelector('[data-action="next"]').disabled=step===order.length;
+ };
+ figure.querySelectorAll('[data-action]').forEach(button=>button.addEventListener('click',()=>{
+   if(button.dataset.action==='next') step=Math.min(step+1,order.length);
+   if(button.dataset.action==='back') step=Math.max(0,step-1);
+   if(button.dataset.action==='reset') step=0;
+   render();
+ })); render();
+});
+</script>
+</body></html>

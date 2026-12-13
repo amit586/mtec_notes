@@ -1,0 +1,1057 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Beginner-friendly Week 8 MTech exam guide: NumPy matrix operations, elimination, rank, determinants, norms and eigenvectors.">
+<title>Week 8 Exam Study Guide</title><style>
+:root { color-scheme: light; --ink:#243247; --muted:#58677a; --accent:#176c70; --line:#dbe3eb; }
+* { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
+body { margin:0; background:#f3f6fa; color:var(--ink); font:17px/1.75 system-ui,-apple-system,"Segoe UI",sans-serif; }
+.layout { max-width:1500px; margin:auto; display:grid; grid-template-columns:285px minmax(0,1fr); gap:30px; padding:30px; }
+nav { position:sticky; top:24px; max-height:calc(100vh - 48px); overflow:auto; align-self:start; font-size:14px; padding:18px; background:white; border:1px solid var(--line); border-radius:12px; }
+nav strong { display:block; font-size:18px; margin-bottom:10px; }
+nav ol { list-style:none; padding:0; margin:0; }
+nav li { margin:8px 0; line-height:1.5; }
+a { color:var(--accent); text-decoration:none; }
+a:hover { text-decoration:underline; }
+a:focus-visible,summary:focus-visible,button:focus-visible { outline:3px solid #176c70; outline-offset:3px; }
+main { min-width:0; background:white; padding:38px 48px; border:1px solid var(--line); border-radius:12px; }
+h1 { font-size:2.1rem; line-height:1.25; margin-top:0; color:#153c51; }
+h2 { font-size:1.5rem; line-height:1.4; margin-top:2.6rem; padding-top:1rem; border-top:1px solid var(--line); scroll-margin-top:24px; }
+h3 { font-size:1.15rem; margin-top:1.7rem; }
+p { margin:1em 0; }
+li { margin:6px 0; }
+code { font-family:Consolas,"Courier New",monospace; font-size:.88em; background:#eef3f7; padding:2px 5px; border-radius:4px; overflow-wrap:anywhere; }
+pre { background:#122638; color:#edf3fa; padding:18px 20px; border-radius:9px; overflow:auto; line-height:1.6; tab-size:4; }
+pre code { background:none; color:inherit; padding:0; border-radius:0; overflow-wrap:normal; }
+.table-scroll { overflow-x:auto; margin:20px 0; }
+table { border-collapse:collapse; width:100%; font-size:.93em; }
+th,td { border:1px solid var(--line); padding:10px 13px; text-align:left; vertical-align:top; }
+th { background:#eaf4f4; color:#154f54; }
+tr:nth-child(even) td { background:#fafcfe; }
+details { border:1px solid #c7dddd; border-radius:9px; background:#f6fbfb; padding:14px 18px; margin:20px 0; }
+summary { cursor:pointer; font-weight:650; color:#155c61; }
+blockquote { border-left:4px solid var(--accent); padding-left:18px; color:var(--muted); }
+.toolbar { display:flex; gap:12px; flex-wrap:wrap; margin-bottom:25px; }
+button { background:#176c70; color:white; border:0; border-radius:7px; padding:10px 15px; cursor:pointer; font:inherit; font-size:14px; }
+button:hover { background:#115255; }
+@media(max-width:1000px) { .layout { grid-template-columns:1fr; padding:16px; gap:16px; } nav { position:static; max-height:260px; } main { padding:25px; } }
+@media(max-width:600px) { body { font-size:16px; } main { padding:20px 16px; } h1 { font-size:1.65rem; } h2 { font-size:1.3rem; } }
+@media print { @page { margin:16mm; } body { background:white; font-size:10pt; } .layout { display:block; padding:0; } nav,.toolbar { display:none; } main { border:0; padding:0; } h2 { break-after:avoid; } pre { background:#f3f5f7; color:#111; white-space:pre-wrap; overflow-wrap:anywhere; break-inside:avoid; border:1px solid #ddd; } .table-scroll { overflow:visible; } table { font-size:9pt; } tr { break-inside:avoid; } details { background:white; } }
+
+
+.matrix-figure { border:1px solid #cadce4; border-radius:12px; padding:20px; margin:25px 0; background:#fcfefe; }
+.matrix-figure figcaption strong { color:#153c51; font-size:1.08rem; }
+.matrix-figure figcaption p,.visual-note { font-size:.9em; color:#526276; }
+.matrix-flex { display:flex; gap:20px; flex-wrap:wrap; align-items:flex-start; }
+.matrix-flex>div { flex:1 1 160px; min-width:0; }
+.matrix-table td { text-align:center; font-variant-numeric:tabular-nums; }
+.matrix-table th { white-space:nowrap; }
+.matrix-figure svg { display:block; width:100%; max-height:420px; background:white; border-radius:8px; font:15px system-ui,sans-serif; }
+.geometry-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+.product-output { width:auto; margin:15px 0; }
+.product-output button { min-width:54px; }
+.matrix-table td.selected { background:#ffe1b4; color:#7e3806; font-weight:700; }
+.product-output button.active { background:#a14a12; }
+.demo-controls { display:flex; flex-wrap:wrap; gap:8px; margin-top:15px; }
+.matrix-figure output { display:block; margin:12px 0; font-weight:550; }
+.elimination-grid td:last-child { border-left:3px solid #566e84; }
+.elimination-grid tr.changed td { background:#ffe1b4; }
+.elimination-grid table { max-width:440px; }
+@media print { .matrix-figure { break-inside:avoid; padding:10px; } .demo-controls { display:none; } .matrix-figure svg { max-height:300px; } }
+</style></head><body>
+<div class="layout"><nav aria-label="Contents"><strong>Week 8 contents</strong><ol><li><a href="#1-what-to-study-first">1. What to study first</a></li><li><a href="#2-a-dataset-is-a-matrix">2. A dataset is a matrix</a></li><li><a href="#3-translate-mathematical-notation-into-shapes">3. Translate mathematical notation into shapes</a></li><li><a href="#4-special-matrices">4. Special matrices</a></li><li><a href="#5-elementwise-operations-and-masks">5. Elementwise operations and masks</a></li><li><a href="#6-matrix-multiplication-a-row-meets-a-column">6. Matrix multiplication: a row meets a column</a></li><li><a href="#7-broadcasting-inspect-shapes-from-the-right">7. Broadcasting: inspect shapes from the right</a></li><li><a href="#8-reductions-the-named-axis-disappears">8. Reductions: the named axis disappears</a></li><li><a href="#9-normalize-rows-and-standardize-columns">9. Normalize rows and standardize columns</a></li><li><a href="#10-diagonal-matrices-scale-rows-or-columns">10. Diagonal matrices scale rows or columns</a></li><li><a href="#11-elementary-row-operations-and-determinant-changes">11. Elementary row operations and determinant changes</a></li><li><a href="#12-gaussian-elimination-work-through-the-lecture-system">12. Gaussian elimination: work through the lecture system</a></li><li><a href="#13-a-small-elimination-implementation">13. A small elimination implementation</a></li><li><a href="#14-rank-tells-you-how-many-independent-constraints-exist">14. Rank tells you how many independent constraints exist</a></li><li><a href="#15-matrix-product-properties-and-weighted-scores">15. Matrix-product properties and weighted scores</a></li><li><a href="#16-dot-product-outer-product-and-orthogonality">16. Dot product, outer product and orthogonality</a></li><li><a href="#17-trace-and-determinant">17. Trace and determinant</a></li><li><a href="#18-inverse-and-solving-ax-b">18. Inverse and solving Ax=b</a></li><li><a href="#19-norms-and-cosine-similarity">19. Norms and cosine similarity</a></li><li><a href="#20-eigenvalues-and-eigenvectors">20. Eigenvalues and eigenvectors</a></li><li><a href="#21-coding-practice-try-before-opening-the-answers">21. Coding practice: try before opening the answers</a></li><li><a href="#22-mcqs-and-output-questions">22. MCQs and output questions</a></li><li><a href="#23-common-exam-traps-and-memory-sheet">23. Common exam traps and memory sheet</a></li><li><a href="#24-sources-and-scope">24. Sources and scope</a></li></ol></nav>
+<main><div class="toolbar"><button id="answers" type="button">Expand all answers</button><button id="print" type="button">Print / Save as PDF</button></div><h1>Week 8: Linear algebra with NumPy</h1>
+<p>Beginner-friendly MTech final-exam notes with small examples, coding practice, MCQs, memory tips and offline HTML diagrams.</p>
+<h2 id="1-what-to-study-first">1. What to study first</h2>
+<p>The lecture <code>LinearAlgebra-Numpy.pptx</code> has 23 slides. It connects datasets to matrices, then explains elementwise operations, broadcasting, reductions, normalization, diagonal scaling, row operations, Gaussian elimination, rank, matrix products, trace, determinant, inverse, norms and eigenvalues.</p>
+<p>You do not need to have attended the classes to use this guide. Start with shapes and the marks dataset, then work through the numerical examples. Write the shape of every intermediate array before calculating its values.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Priority</th>
+  <th>Topics</th>
+  <th>What you should be able to do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Highest</td>
+  <td><code>*</code> versus <code>@</code>, shapes, axes, broadcasting</td>
+  <td>Predict outputs and fix shape errors</td>
+</tr>
+<tr>
+  <td>Highest</td>
+  <td>Row operations, elimination, rank and solving</td>
+  <td>Explain whether a system has no, one or infinitely many solutions</td>
+</tr>
+<tr>
+  <td>High</td>
+  <td>Determinant, inverse and matrix identities</td>
+  <td>Apply formulas with the correct order and exponent</td>
+</tr>
+<tr>
+  <td>High</td>
+  <td>Norms, eigenvalues and eigenvector columns</td>
+  <td>Calculate small examples and verify numerical results</td>
+</tr>
+<tr>
+  <td>Supporting</td>
+  <td>Diagonal matrices, centering matrix, Gram matrix</td>
+  <td>Connect matrix notation to practical NumPy code</td>
+</tr>
+</tbody>
+</table></div>
+<p><code>Tutorial/Week 8</code> contains graph-search Assignment 2 materials, rather than a linear-algebra assignment. They are already covered in the Week 6/7 notes. This guide follows the Week 8 lecture instead of treating that tutorial's graph work as a new linear-algebra topic.</p>
+<p>The Python examples need NumPy and can run in a fresh notebook from top to bottom. The HTML includes clickable contents, expandable answers, print support and diagrams that work offline.</p>
+<h2 id="2-a-dataset-is-a-matrix">2. A dataset is a matrix</h2>
+<p>A row is one sample; a column is one feature. For the lecture dataset, the samples are students and the features are subject marks.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Student</th>
+  <th style="text-align:right">Maths</th>
+  <th style="text-align:right">Physics</th>
+  <th style="text-align:right">Chemistry</th>
+  <th style="text-align:right">English</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Asha</td>
+  <td style="text-align:right">78</td>
+  <td style="text-align:right">85</td>
+  <td style="text-align:right">62</td>
+  <td style="text-align:right">90</td>
+</tr>
+<tr>
+  <td>Ravi</td>
+  <td style="text-align:right">92</td>
+  <td style="text-align:right">88</td>
+  <td style="text-align:right">79</td>
+  <td style="text-align:right">65</td>
+</tr>
+<tr>
+  <td>Meena</td>
+  <td style="text-align:right">55</td>
+  <td style="text-align:right">60</td>
+  <td style="text-align:right">70</td>
+  <td style="text-align:right">82</td>
+</tr>
+<tr>
+  <td>Kiran</td>
+  <td style="text-align:right">88</td>
+  <td style="text-align:right">95</td>
+  <td style="text-align:right">91</td>
+  <td style="text-align:right">73</td>
+</tr>
+<tr>
+  <td>Arjun</td>
+  <td style="text-align:right">70</td>
+  <td style="text-align:right">65</td>
+  <td style="text-align:right">58</td>
+  <td style="text-align:right">88</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">import numpy as np
+
+marks = np.array([
+    [78,85,62,90],
+    [92,88,79,65],
+    [55,60,70,82],
+    [88,95,91,73],
+    [70,65,58,88],
+])
+print(marks.shape) # (5, 4): 5 students, 4 subjects
+print(marks[1])    # [92 88 79 65]: Ravi
+print(marks[:,0])  # [78 92 55 88 70]: Maths
+</code></pre>
+<p>Linear algebra provides compact ways to compute totals, scores, normalizations and transformations. Later topics such as regression and PCA build on these operations, but their full algorithms are not part of this lecture.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Read the dataset as a labeled matrix</strong><p>Select Ravi by row 1, or Maths by column 0. Each cell is one student’s mark in one subject.</p></figcaption><div class="table-scroll"><table class="matrix-table "><thead><tr><th></th><th scope="col">Maths</th><th scope="col">Physics</th><th scope="col">Chemistry</th><th scope="col">English</th></tr></thead><tbody><tr><th scope="row">Asha</th><td data-row="0" data-col="0">78</td><td data-row="0" data-col="1">85</td><td data-row="0" data-col="2">62</td><td data-row="0" data-col="3">90</td></tr><tr><th scope="row">Ravi</th><td data-row="1" data-col="0">92</td><td data-row="1" data-col="1">88</td><td data-row="1" data-col="2">79</td><td data-row="1" data-col="3">65</td></tr><tr><th scope="row">Meena</th><td data-row="2" data-col="0">55</td><td data-row="2" data-col="1">60</td><td data-row="2" data-col="2">70</td><td data-row="2" data-col="3">82</td></tr><tr><th scope="row">Kiran</th><td data-row="3" data-col="0">88</td><td data-row="3" data-col="1">95</td><td data-row="3" data-col="2">91</td><td data-row="3" data-col="3">73</td></tr><tr><th scope="row">Arjun</th><td data-row="4" data-col="0">70</td><td data-row="4" data-col="1">65</td><td data-row="4" data-col="2">58</td><td data-row="4" data-col="3">88</td></tr></tbody></table></div></figure>
+<h2 id="3-translate-mathematical-notation-into-shapes">3. Translate mathematical notation into shapes</h2>
+<p>If <code>A ∈ ℝ^(m×n)</code>, A has m rows and n columns containing real values. If <code>x ∈ ℝ^n</code>, x is a vector with n entries.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Mathematics</th>
+  <th>NumPy</th>
+  <th>Meaning</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>A has m rows, n columns</td>
+  <td><code>A.shape == (m,n)</code></td>
+  <td>Two-dimensional matrix</td>
+</tr>
+<tr>
+  <td>x has n entries</td>
+  <td><code>x.shape == (n,)</code></td>
+  <td>One-dimensional array</td>
+</tr>
+<tr>
+  <td>a₂₃</td>
+  <td><code>A[1,2]</code></td>
+  <td>Second row, third column; math usually starts at 1</td>
+</tr>
+<tr>
+  <td>Aᵀ</td>
+  <td><code>A.T</code></td>
+  <td>Transpose</td>
+</tr>
+<tr>
+  <td>Iₙ</td>
+  <td><code>np.eye(n)</code></td>
+  <td>Identity matrix</td>
+</tr>
+<tr>
+  <td>1ₙ</td>
+  <td><code>np.ones(n)</code></td>
+  <td>Vector of ones</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">x = np.array([1,2,3])
+print(x.shape)          # (3,)
+print(x[:,None].shape)  # (3,1): column-shaped matrix
+print(x[None,:].shape)  # (1,3): row-shaped matrix
+print(x.T.shape)        # (3,): a 1-D transpose adds no axis
+</code></pre>
+<p><code>None</code>, also written <code>np.newaxis</code>, adds an axis of length 1. <code>:</code> retains all entries along an existing axis. A 1-D array is not automatically a 2-D row or column matrix. This distinction matters for broadcasting and products.</p>
+<p>For a 2-D A of shape <code>(m,n)</code>, A.T has shape <code>(n,m)</code> and exchanges rows with columns. <code>A[:,j]</code> has shape <code>(m,)</code>, while <code>A[:,j:j+1]</code> preserves shape <code>(m,1)</code>.</p>
+<p><strong>Memory tip:</strong> say “row, column” when indexing and “rows by columns” when reading shapes.</p>
+<h2 id="4-special-matrices">4. Special matrices</h2>
+<pre><code class="language-python">O = np.zeros((3,3))
+I = np.eye(3)
+D = np.diag([1,2,3])
+print(D) # [[1 0 0], [0 2 0], [0 0 3]]
+
+A = np.array([[1,2,3],[4,5,6],[7,8,9]])
+print(np.diag(A)) # [1 5 9]: extracting an existing diagonal
+print(np.triu(A)) # [[1 2 3], [0 5 6], [0 0 9]]
+print(np.tril(A)) # [[1 0 0], [4 5 0], [7 8 9]]
+</code></pre>
+<p>An identity matrix has ones on the diagonal and zeros elsewhere. For compatible products, <code>A @ I_n = A</code> and <code>I_m @ A = A</code>. An m×n rectangular A needs differently sized left and right identity matrices.</p>
+<p>A diagonal matrix has zeros off the diagonal. Upper triangular means everything below the diagonal is zero; lower triangular means everything above it is zero. These structures simplify products and determinants.</p>
+<p>A square matrix is <strong>symmetric</strong> if <code>A.T == A</code>. Use <code>np.array_equal</code> for exact entries, or <code>np.allclose</code> when floating-point rounding is possible:</p>
+<pre><code class="language-python">S = np.array([[2.,1.],[1.,2.]])
+print(np.allclose(S,S.T)) # True
+</code></pre>
+<p><code>np.diag</code> has two roles: a 1-D input builds a diagonal matrix; a 2-D input extracts its diagonal. <code>triu</code> and <code>tril</code> return the selected triangular part; they do not sort or eliminate entries through row operations.</p>
+<h2 id="5-elementwise-operations-and-masks">5. Elementwise operations and masks</h2>
+<p>An elementwise operation combines matching positions without summing across rows or columns.</p>
+<pre><code class="language-python">A = np.array([[1,2],[3,4]])
+B = np.array([[5,6],[7,8]])
+print(A+B) # [[6 8], [10 12]]
+print(A*B) # [[5 12], [21 32]]
+print(2*A) # [[2 4], [6 8]]
+print(A**2) # [[1 4], [9 16]]: square each entry
+
+x = np.array([1,4,9])
+print(np.sqrt(x))      # [1. 2. 3.]
+print(np.maximum(x,5)) # [5 5 9]
+</code></pre>
+<p>NumPy's universal functions, often called ufuncs, apply numerical operations across arrays. <code>np.exp(A)</code> computes e raised to each entry; it is <strong>not</strong> the matrix exponential. Similarly, <code>A**2</code> is not the matrix square <code>A @ A</code>.</p>
+<p>Comparisons produce boolean arrays:</p>
+<pre><code class="language-python">passed = marks &gt;= 60
+print(passed.shape)        # (5,4)
+print(passed.sum())        # 18 passed entries
+print(marks[marks &lt; 60])   # [55 58]
+print(passed.sum(axis=1))  # [4 4 3 4 3]: passed subjects per student
+</code></pre>
+<p>True counts as 1 and False as 0. <code>marks &gt;= 60</code> counts <strong>subject results</strong>, not students who pass every subject. For that, use <code>passed.all(axis=1)</code>; for at least one passing subject, use <code>passed.any(axis=1)</code>.</p>
+<p>Python lists behave differently: <code>[1,2,3]*2</code> repeats the list and <code>+</code> concatenates lists. Numerical array <code>*</code> and <code>+</code> operate on values.</p>
+<h2 id="6-matrix-multiplication-a-row-meets-a-column">6. Matrix multiplication: a row meets a column</h2>
+<pre><code class="language-python">A = np.array([[1,2],[3,4]])
+B = np.array([[5,6],[7,8]])
+print(A*B) # [[5 12], [21 32]]
+print(A@B) # [[19 22], [43 50]]
+print(B@A) # [[23 34], [31 46]]
+</code></pre>
+<p>To compute the top-right entry of A@B, multiply row 0 of A by column 1 of B, then add:</p>
+<p><code>1*6 + 2*8 = 22</code>.</p>
+<p>For <code>A.shape=(m,n)</code> and <code>B.shape=(n,p)</code>, the product has shape <code>(m,p)</code>. <strong>The inside dimensions must match; the outside dimensions remain.</strong> Every output entry sums n products.</p>
+<p>The rectangular lecture example is:</p>
+<pre><code class="language-python">A = np.array([[1,2,3],[4,5,6]]) # (2,3)
+B = np.array([[1,0],[0,1],[2,2]]) # (3,2)
+print(A@B) # [[7 8], [16 17]]: shape (2,2)
+print((B@A).shape) # (3,3): the reverse product has a different shape
+# A@A fails: inside dimensions 3 and 2 differ.
+</code></pre>
+<p><code>np.matmul(A,B)</code> is another spelling of <code>A @ B</code>. For two 2-D arrays, <code>np.dot(A,B)</code> gives the same matrix product, but <code>dot</code> and <code>matmul</code> have different higher-dimensional rules. Do not generalize this simple equivalence blindly.</p>
+<p>For compatible numerical elementwise products, A<em>B and B</em>A agree. Matrix products need not commute; either the values differ or one direction may not even be defined.</p>
+<p>The identity for elementwise multiplication is an all-ones array of compatible shape. The identity for matrix multiplication is I. <code>A * np.eye(n)</code> masks off-diagonal entries of a square A instead of preserving A.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure product-demo"><figcaption><strong>Matrix product: click one answer to see its calculation</strong><p>A row of A and a column of B determine each output entry. Indices shown below start at zero.</p></figcaption><div class="matrix-flex"><div><strong>A</strong><div class="table-scroll"><table class="matrix-table factor-a"><tbody><tr><td data-row="0" data-col="0">1</td><td data-row="0" data-col="1">2</td></tr><tr><td data-row="1" data-col="0">3</td><td data-row="1" data-col="1">4</td></tr></tbody></table></div></div><div><strong>B</strong><div class="table-scroll"><table class="matrix-table factor-b"><tbody><tr><td data-row="0" data-col="0">5</td><td data-row="0" data-col="1">6</td></tr><tr><td data-row="1" data-col="0">7</td><td data-row="1" data-col="1">8</td></tr></tbody></table></div></div><div><strong>A @ B: choose an output entry</strong><table class="product-output"><tbody><tr><td><button type="button" data-i="0" data-j="0">19</button></td><td><button type="button" data-i="0" data-j="1">22</button></td></tr><tr><td><button type="button" data-i="1" data-j="0">43</button></td><td><button type="button" data-i="1" data-j="1">50</button></td></tr></tbody></table></div></div><output aria-live="polite"></output><script type="application/json" class="product-data">{"A": [[1, 2], [3, 4]], "B": [[5, 6], [7, 8]]}</script></figure>
+<h2 id="7-broadcasting-inspect-shapes-from-the-right">7. Broadcasting: inspect shapes from the right</h2>
+<p>Broadcasting permits elementwise operations on different compatible shapes. Compare corresponding dimensions from the right: they must be equal, or one must be 1. Missing leading dimensions are treated as 1 for this comparison.</p>
+<pre><code class="language-python">M = np.arange(12).reshape(3,4)
+r = np.array([10,20,30,40])
+print(M+r)
+# [[10 21 32 43]
+#  [14 25 36 47]
+#  [18 29 40 51]]
+</code></pre>
+<p><code>r.shape=(4,)</code> matches the four columns, so the same four offsets are applied to every row.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Shapes</th>
+  <th>Valid?</th>
+  <th>Output</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td><code>(5,4)</code> and <code>(4,)</code></td>
+  <td>Yes</td>
+  <td><code>(5,4)</code>: one offset per column</td>
+</tr>
+<tr>
+  <td><code>(5,4)</code> and <code>(5,1)</code></td>
+  <td>Yes</td>
+  <td><code>(5,4)</code>: one offset per row</td>
+</tr>
+<tr>
+  <td><code>(5,4)</code> and <code>(5,)</code></td>
+  <td>No</td>
+  <td>Rightmost dimensions 4 and 5 conflict</td>
+</tr>
+<tr>
+  <td><code>(3,1)</code> and <code>(1,4)</code></td>
+  <td>Yes</td>
+  <td><code>(3,4)</code></td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">row_offset = np.array([10,20,30])
+print(M + row_offset[:,None])
+# [[10 11 12 13]
+#  [24 25 26 27]
+#  [38 39 40 41]]
+</code></pre>
+<p>This explains why <code>[:,None]</code> is useful: it gives offsets their own rows. Broadcasting and matrix multiplication are separate shape rules; addition can broadcast where <code>@</code> cannot, and vice versa.</p>
+<p><strong>Memory tip:</strong> elementwise compatibility checks right to left; matrix multiplication checks the two inside dimensions.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Broadcasting: one offset per column</strong><p>The four offsets are reused for all three rows; broadcasting does not sum entries.</p></figcaption><div class="matrix-flex"><div><strong>M: (3,4)</strong><div class="table-scroll"><table class="matrix-table "><tbody><tr><td data-row="0" data-col="0">0</td><td data-row="0" data-col="1">1</td><td data-row="0" data-col="2">2</td><td data-row="0" data-col="3">3</td></tr><tr><td data-row="1" data-col="0">4</td><td data-row="1" data-col="1">5</td><td data-row="1" data-col="2">6</td><td data-row="1" data-col="3">7</td></tr><tr><td data-row="2" data-col="0">8</td><td data-row="2" data-col="1">9</td><td data-row="2" data-col="2">10</td><td data-row="2" data-col="3">11</td></tr></tbody></table></div></div><div><strong>r: (4,)</strong><div class="table-scroll"><table class="matrix-table "><tbody><tr><td data-row="0" data-col="0">10</td><td data-row="0" data-col="1">20</td><td data-row="0" data-col="2">30</td><td data-row="0" data-col="3">40</td></tr></tbody></table></div></div><div><strong>M+r: (3,4)</strong><div class="table-scroll"><table class="matrix-table "><tbody><tr><td data-row="0" data-col="0">10</td><td data-row="0" data-col="1">21</td><td data-row="0" data-col="2">32</td><td data-row="0" data-col="3">43</td></tr><tr><td data-row="1" data-col="0">14</td><td data-row="1" data-col="1">25</td><td data-row="1" data-col="2">36</td><td data-row="1" data-col="3">47</td></tr><tr><td data-row="2" data-col="0">18</td><td data-row="2" data-col="1">29</td><td data-row="2" data-col="2">40</td><td data-row="2" data-col="3">51</td></tr></tbody></table></div></div></div></figure>
+<h2 id="8-reductions-the-named-axis-disappears">8. Reductions: the named axis disappears</h2>
+<pre><code class="language-python">print(marks.sum(axis=0)) # [383 393 360 398]: subject totals
+print(marks.sum(axis=1)) # [315 324 267 347 281]: student totals
+print(marks.sum())       # 1534: grand total
+print(marks.mean(axis=0))# [76.6 78.6 72. 79.6]
+print(marks.mean(axis=1))# [78.75 81. 66.75 86.75 70.25]
+</code></pre>
+<p>For <code>(5,4)</code>, <code>axis=0</code> removes the five-row axis and leaves <code>(4,)</code>. <code>axis=1</code> removes the four-column axis and leaves <code>(5,)</code>. No axis means reduce the whole array to a scalar for these operations.</p>
+<p>With <code>keepdims=True</code>, the reduced axis stays as length 1:</p>
+<pre><code class="language-python">print(marks.sum(axis=0,keepdims=True).shape) # (1,4)
+print(marks.sum(axis=1,keepdims=True).shape) # (5,1)
+</code></pre>
+<p>This preserves alignment when broadcasting the result back into the original table.</p>
+<h3>Sums can be written as matrix products</h3>
+<p>For A of shape <code>(m,n)</code>, A times a length-n vector of ones gives row sums. A length-m vector of ones multiplied from the left gives column sums.</p>
+<pre><code class="language-python">A = np.array([[1,2,3],[4,5,6]])
+print(A @ np.ones(3))       # [6. 15.]: row sums
+print(np.ones(2) @ A)       # [5. 7. 9.]: column sums
+print(np.ones(2) @ A @ np.ones(3)) # 21.0: grand total
+</code></pre>
+<p>Row means divide the first result by n; column means divide the second by m. Practical code generally uses <code>.sum</code> and <code>.mean</code> directly instead of constructing ones vectors.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Two ways to reduce the marks matrix</strong><p>Column totals have four entries; row totals have five. These are different reductions, not different arrangements of the same result.</p></figcaption><div class="matrix-flex"><div><strong>Subject totals: axis=0</strong><div class="table-scroll"><table class="matrix-table "><thead><tr><th scope="col">Maths</th><th scope="col">Physics</th><th scope="col">Chemistry</th><th scope="col">English</th></tr></thead><tbody><tr><td data-row="0" data-col="0">383</td><td data-row="0" data-col="1">393</td><td data-row="0" data-col="2">360</td><td data-row="0" data-col="3">398</td></tr></tbody></table></div></div><div><strong>Student totals: axis=1</strong><div class="table-scroll"><table class="matrix-table "><thead><tr><th></th><th scope="col">Total</th></tr></thead><tbody><tr><th scope="row">Asha</th><td data-row="0" data-col="0">315</td></tr><tr><th scope="row">Ravi</th><td data-row="1" data-col="0">324</td></tr><tr><th scope="row">Meena</th><td data-row="2" data-col="0">267</td></tr><tr><th scope="row">Kiran</th><td data-row="3" data-col="0">347</td></tr><tr><th scope="row">Arjun</th><td data-row="4" data-col="0">281</td></tr></tbody></table></div></div></div></figure>
+<h2 id="9-normalize-rows-and-standardize-columns">9. Normalize rows and standardize columns</h2>
+<h3>Row shares: divide each mark by that student's total</h3>
+<pre><code class="language-python">totals = marks.sum(axis=1,keepdims=True) # (5,1)
+share = marks / totals                 # (5,4)
+print(np.round(share[0],3)) # [0.248 0.270 0.197 0.286]
+print(share.sum(axis=1))    # [1. 1. 1. 1. 1.]
+</code></pre>
+<p>Asha's Maths share is 78/315. Each row's entries add to 1; this is different from scaling each subject into [0,1] or standardizing it.</p>
+<p><code>marks / marks.sum(axis=1)</code> fails here because <code>(5,4)</code> and <code>(5,)</code> do not broadcast. On a square table, a similarly wrong expression can run and divide along the wrong direction. Shape compatibility does not prove that you normalized the intended axis.</p>
+<p>Handle zero row totals explicitly if your data can contain them:</p>
+<pre><code class="language-python">X = np.array([[0.,0.],[2.,6.]])
+totals = X.sum(axis=1,keepdims=True)
+shares = np.divide(X,totals,out=np.zeros_like(X),where=totals!=0)
+print(shares) # [[0. 0.], [.25 .75]]
+</code></pre>
+<p>This chooses zero output for a zero-total row. Such a row does not sum to 1; the policy must be stated. For signed data, a zero total can occur even when entries are nonzero, so row-share normalization may not be meaningful.</p>
+<h3>Column z-scores: subtract each subject's mean, divide by its std</h3>
+<pre><code class="language-python">mu = marks.mean(axis=0) # (4,)
+sd = marks.std(axis=0)  # (4,), NumPy population standard deviation
+z = (marks-mu)/sd
+print(np.allclose(z.mean(axis=0),0)) # True
+print(np.allclose(z.std(axis=0),1))  # True
+</code></pre>
+<p>The column statistics broadcast naturally because they match the last dimension. Z-score standardization changes center and spread; it does not force a normal distribution or keep values in [0,1].</p>
+<p>A constant column has sd=0. Replacing its divisor with 1 maps its centered values to zero; its resulting std is 0, not 1. NaNs require an explicit missing-data policy and, when appropriate, NaN-aware statistics.</p>
+<p><strong>Memory tip:</strong> row shares use a <code>(rows,1)</code> total; column z-scores use a <code>(columns,)</code> mean and std.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Asha’s row shares: every entry divided by 315</strong><p>This is a share of one student’s total, not a subject z-score. Rounded entries can sum slightly differently from 1.</p></figcaption><div class="table-scroll"><table class="matrix-table "><thead><tr><th scope="col">Maths</th><th scope="col">Physics</th><th scope="col">Chemistry</th><th scope="col">English</th></tr></thead><tbody><tr><td data-row="0" data-col="0">0.2476</td><td data-row="0" data-col="1">0.2698</td><td data-row="0" data-col="2">0.1968</td><td data-row="0" data-col="3">0.2857</td></tr></tbody></table></div></figure>
+<h2 id="10-diagonal-matrices-scale-rows-or-columns">10. Diagonal matrices scale rows or columns</h2>
+<pre><code class="language-python">A = np.array([[1,2,3],[4,5,6]])
+D_rows = np.diag([10,100])
+D_cols = np.diag([1,0,-1])
+print(D_rows @ A) # [[10 20 30], [400 500 600]]
+print(A @ D_cols) # [[1 0 -3], [4 0 -6]]
+</code></pre>
+<p>A diagonal matrix on the <strong>left</strong> scales rows: row i is multiplied by diagonal entry i. A diagonal matrix on the <strong>right</strong> scales columns: column j is multiplied by diagonal entry j.</p>
+<p>Equivalent broadcasting avoids building the diagonal matrix:</p>
+<pre><code class="language-python">print(np.array([10,100])[:,None]*A) # same as D_rows@A
+print(A*np.array([1,0,-1]))         # same as A@D_cols
+</code></pre>
+<p>For row normalization, D is the diagonal matrix of row totals and <code>D⁻¹ @ A</code> divides each row by its total, provided all totals are nonzero. Broadcasting is usually simpler and avoids a matrix inverse.</p>
+<h3>Centering matrix H</h3>
+<p>For m rows, <code>H = I_m - (1/m) * 1_m 1_mᵀ</code>. Multiplying H@A subtracts each column's mean from every entry in that column.</p>
+<pre><code class="language-python">A = np.array([[1.,10.],[3.,30.],[5.,50.]])
+m = A.shape[0]
+H = np.eye(m) - np.ones((m,m))/m
+centered = H@A
+print(np.round(centered,6)) # [[-2. -20.], [0. 0.], [2. 20.]]
+assert np.allclose(centered,A-A.mean(axis=0))
+</code></pre>
+<p>H is generally dense, not diagonal. A general matrix on the left combines rows; diagonal scaling is a special case. A general matrix on the right combines columns. In practical centering, use broadcasting rather than allocating an m×m H.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Diagonal scaling: the side of multiplication matters</strong><p>Left: rows multiply by 10 and 100. Right: columns multiply by 1, 0 and −1.</p></figcaption><div class="matrix-flex"><div><strong>A</strong><div class="table-scroll"><table class="matrix-table "><tbody><tr><td data-row="0" data-col="0">1</td><td data-row="0" data-col="1">2</td><td data-row="0" data-col="2">3</td></tr><tr><td data-row="1" data-col="0">4</td><td data-row="1" data-col="1">5</td><td data-row="1" data-col="2">6</td></tr></tbody></table></div></div><div><strong>diag(10,100) @ A</strong><div class="table-scroll"><table class="matrix-table "><tbody><tr><td data-row="0" data-col="0">10</td><td data-row="0" data-col="1">20</td><td data-row="0" data-col="2">30</td></tr><tr><td data-row="1" data-col="0">400</td><td data-row="1" data-col="1">500</td><td data-row="1" data-col="2">600</td></tr></tbody></table></div></div><div><strong>A @ diag(1,0,−1)</strong><div class="table-scroll"><table class="matrix-table "><tbody><tr><td data-row="0" data-col="0">1</td><td data-row="0" data-col="1">0</td><td data-row="0" data-col="2">-3</td></tr><tr><td data-row="1" data-col="0">4</td><td data-row="1" data-col="1">0</td><td data-row="1" data-col="2">-6</td></tr></tbody></table></div></div></div></figure>
+<h2 id="11-elementary-row-operations-and-determinant-changes">11. Elementary row operations and determinant changes</h2>
+<p>Three reversible row operations underpin elimination:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Operation</th>
+  <th>NumPy example</th>
+  <th>Effect on determinant of square A</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Swap two rows</td>
+  <td><code>A[[0,2]] = A[[2,0]]</code></td>
+  <td>Multiply by −1</td>
+</tr>
+<tr>
+  <td>Multiply a row by c≠0</td>
+  <td><code>A[1] = c*A[1]</code></td>
+  <td>Multiply by c</td>
+</tr>
+<tr>
+  <td>Add c times another row</td>
+  <td><code>A[2] = A[2] + c*A[0]</code></td>
+  <td>Unchanged</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">A = np.array([[1.,2.],[3.,4.]])
+swapped = A.copy()
+swapped[[0,1]] = swapped[[1,0]]
+scaled = A.copy()
+scaled[0] *= 3
+added = A.copy()
+added[1] += 2*added[0]
+print(round(np.linalg.det(A)))       # -2
+print(round(np.linalg.det(swapped))) # 2
+print(round(np.linalg.det(scaled)))  # -6
+print(round(np.linalg.det(added)))   # -2
+</code></pre>
+<p><strong>Why row operations preserve the solution:</strong> swapping equations only changes their order. Multiplying both sides of an equation by a nonzero c gives an equivalent equation. Adding c times one equation to another also preserves any solution that satisfies both originals, and subtracting that multiple reverses the change. We are rewriting the same constraints into an easier form, not changing the answer. This is why the right side must receive the same operations as the coefficients.</p>
+<p>Use a float array when row operations involve fractions. Otherwise assigning fractional results into an integer array can silently discard fractions, as discussed in Week 5. Preserve the original with <code>.copy()</code> if another task needs it.</p>
+<p>The advanced-indexed right side in the row-swap expression is a copy, so both original rows are available before assignment. Be careful with sequential manual assignments: saving <code>temp=A[0]</code> as a view can corrupt a swap unless you use <code>A[0].copy()</code>.</p>
+<h3>Elementary matrices</h3>
+<p>Apply the row operation to an identity matrix to obtain E; E@A performs that row operation on A.</p>
+<pre><code class="language-python">A = np.array([[1.,2.],[3.,4.]])
+E = np.eye(2)
+E[1,0] = 2
+print(E@A) # [[1. 2.], [5. 8.]]: row 1 ← row 1 + 2*row 0
+print(A@E) # [[5. 2.], [11. 4.]]: column 0 ← column 0 + 2*column 1
+</code></pre>
+<p>Right multiplication performs column operations, but the affected index is not the same as the left-row interpretation of this particular E. Work out the product rather than copying row labels into a column formula.</p>
+<p>Swapping again, scaling by 1/c, or adding −c reverses the operation. Row scaling by zero is not invertible and is excluded from elementary operations.</p>
+<h2 id="12-gaussian-elimination-work-through-the-lecture-system">12. Gaussian elimination: work through the lecture system</h2>
+<p>The equations are:</p>
+<pre><code class="language-text"> 2x + y − z = 8
+−3x − y + 2z = −11
+−2x + y + 2z = −3
+</code></pre>
+<p>Here x, y and z are the unknown numbers we want to find. The numbers multiplying them, such as 2, 1 and −1 in the first equation, are coefficients. Store coefficients in A and right-side values in b. Writing <code>A @ [x,y,z] = b</code> is a compact way to write all three equations at once: each row generates one equation.</p>
+<p>The augmented matrix <code>[A|b]</code> appends b as a final column. <strong>Every row operation must also act on that final column.</strong> To remove −3x from the second equation, add 1.5 times the first: <code>−3 + 1.5*2 = 0</code>. To remove −2x from the third, add the first: <code>−2 + 2 = 0</code>. We choose those multipliers specifically to cancel the first unknown.</p>
+<pre><code class="language-python">A = np.array([[2.,1.,-1.],[-3.,-1.,2.],[-2.,1.,2.]])
+b = np.array([8.,-11.,-3.])
+M = np.column_stack([A,b])
+M[1] += 1.5*M[0]
+M[2] += M[0]
+print(M)
+# [[2. 1. -1. 8.]
+#  [0. .5 .5 1.]
+#  [0. 2. 1. 5.]]
+M[2] -= 4*M[1]
+print(M)
+# [[2. 1. -1. 8.]
+#  [0. .5 .5 1.]
+#  [0. 0. -1. 1.]]
+</code></pre>
+<p>The leading coefficients used to eliminate entries below them are <strong>pivots</strong>. After this forward elimination, the coefficient block is upper triangular.</p>
+<p>Back substitution proceeds from the last equation:</p>
+<ol>
+<li><code>−z=1</code>, so z=−1.</li>
+<li><code>0.5y+0.5z=1</code>, so y=3.</li>
+<li><code>2x+y−z=8</code>, so x=2.</li>
+</ol>
+<pre><code class="language-python">solution = np.array([2.,3.,-1.])
+print(A@solution) # [8. -11. -3.]
+assert np.allclose(A@solution,b)
+</code></pre>
+<p><strong>Partial pivoting</strong> selects the largest absolute entry in the active pivot column among remaining rows, then swaps it into the pivot position. It avoids dividing by a zero pivot when a usable row exists and helps numerical stability. The hand trace above uses the slide's original row order; a pivoted implementation can have different intermediate matrices but the same solution.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure elimination-demo"><figcaption><strong>Gaussian elimination: rewrite the equations step by step</strong><p>The last column is b, not another unknown. The highlighted row receives the operation, including its right-side value.</p></figcaption><div class="elimination-grid"></div><output aria-live="polite"></output><div class="demo-controls"><button type="button" data-elim="back">Previous</button><button type="button" data-elim="next">Next row operation</button><button type="button" data-elim="reset">Reset</button></div><script type="application/json" class="elimination-data">[{"M": [[2.0, 1.0, -1.0, 8.0], [-3.0, -1.0, 2.0, -11.0], [-2.0, 1.0, 2.0, -3.0]], "row": null, "message": "Start: the three equations in augmented form [A | b]."}, {"M": [[2.0, 1.0, -1.0, 8.0], [0.0, 0.5, 0.5, 1.0], [-2.0, 1.0, 2.0, -3.0]], "row": 1, "message": "R2 \u2190 R2 + 1.5 R1. The x coefficient becomes \u22123 + 1.5\u00d72 = 0."}, {"M": [[2.0, 1.0, -1.0, 8.0], [0.0, 0.5, 0.5, 1.0], [0.0, 2.0, 1.0, 5.0]], "row": 2, "message": "R3 \u2190 R3 + R1. The x coefficient becomes \u22122 + 2 = 0."}, {"M": [[2.0, 1.0, -1.0, 8.0], [0.0, 0.5, 0.5, 1.0], [0.0, 0.0, -1.0, 1.0]], "row": 2, "message": "R3 \u2190 R3 \u2212 4 R2. The y coefficient becomes 2 \u2212 4\u00d70.5 = 0. Back substitution gives z=\u22121, y=3, x=2."}]</script></figure>
+<h2 id="13-a-small-elimination-implementation">13. A small elimination implementation</h2>
+<p>This learning implementation handles a square, numerically nonsingular system with one right-side vector. It does not classify rectangular or singular systems; use the rank discussion next for those cases.</p>
+<pre><code class="language-python">def gaussian_solve(A,b,tol=1e-12):
+    A = np.asarray(A,dtype=float)
+    b = np.asarray(b,dtype=float)
+    if A.ndim!=2 or A.shape[0]!=A.shape[1]:
+        raise ValueError('A must be square')
+    n = A.shape[0]
+    if b.shape!=(n,):
+        raise ValueError('b must be a length-n vector')
+    M = np.column_stack([A,b]) # creates independent working data
+    for k in range(n):
+        pivot = k + np.argmax(np.abs(M[k:,k]))
+        if abs(M[pivot,k]) &lt;= tol:
+            raise ValueError('No usable pivot at the chosen tolerance')
+        M[[k,pivot]] = M[[pivot,k]]
+        for i in range(k+1,n):
+            factor = M[i,k]/M[k,k]
+            M[i,k:] -= factor*M[k,k:]
+    x = np.zeros(n)
+    for i in range(n-1,-1,-1):
+        x[i] = (M[i,-1] - M[i,i+1:n]@x[i+1:]) / M[i,i]
+    return x
+
+A = np.array([[2.,1.,-1.],[-3.,-1.,2.],[-2.,1.,2.]])
+b = np.array([8.,-11.,-3.])
+x = gaussian_solve(A,b)
+print(np.round(x,6)) # [2. 3. -1.]
+assert np.allclose(A@x,b)
+</code></pre>
+<p>The forward-elimination work is O(n³); back substitution is O(n²). This working augmented matrix uses O(n²) storage. The fixed tolerance here is an educational policy, not a universal test of exact singularity: scale and conditioning matter. For real numerical work, prefer tested library routines.</p>
+<p><strong>Memory tip:</strong> eliminate below pivots, then solve upward from the bottom.</p>
+<h2 id="14-rank-tells-you-how-many-independent-constraints-exist">14. Rank tells you how many independent constraints exist</h2>
+<p>Rank is the number of independent columns or independent rows; those counts agree. “Independent” means a row cannot be made by combining the other relevant rows. For example, <code>[2,4]</code> is twice <code>[1,2]</code>, so those two rows provide only one independent coefficient relationship. After elimination into echelon form, rank is the number of pivots/nonzero rows. Simply counting nonzero rows in the original matrix is not enough: one row may duplicate another.</p>
+<p>For m equations in n unknowns:</p>
+<p>| Condition | Meaning |
+|---|---|
+| rank(A) &lt; rank([A|b]) | No solution; an inconsistent equation remains |
+| rank(A) = rank([A|b]) = n | Exactly one solution |
+| rank(A) = rank([A|b]) &lt; n | Infinitely many solutions; free variables remain |</p>
+<p>The number of free variables in a consistent system is <code>n−rank(A)</code>. Here n means the number of <strong>unknowns</strong>, not automatically the number of equations.</p>
+<h3>Lecture example: no solution</h3>
+<p><code>x+2y=3</code> and <code>2x+4y=7</code>. Subtracting twice the first equation from the second gives <code>0=1</code>, impossible.</p>
+<pre><code class="language-python">A = np.array([[1.,2.],[2.,4.]])
+b = np.array([3.,7.])
+print(np.linalg.matrix_rank(A)) # 1
+print(np.linalg.matrix_rank(np.column_stack([A,b]))) # 2
+</code></pre>
+<h3>Lecture example: exactly one solution</h3>
+<p><code>x+2y=3</code> and <code>2x+3y=5</code>. Elimination gives <code>−y=−1</code>, so y=1 and x=1. Both ranks are 2, equal to the two unknowns.</p>
+<pre><code class="language-python">A = np.array([[1.,2.],[2.,3.]])
+b = np.array([3.,5.])
+print(np.linalg.solve(A,b)) # [1. 1.]
+</code></pre>
+<h3>Lecture example: infinitely many solutions</h3>
+<p><code>x+2y=3</code> and <code>2x+4y=6</code>. The second equation is redundant; elimination gives <code>0=0</code>. Choose y freely and set x=3−2y. Both ranks are 1, smaller than two unknowns.</p>
+<pre><code class="language-python">A = np.array([[1.,2.],[2.,4.]])
+b = np.array([3.,6.])
+print(np.linalg.matrix_rank(A)) # 1
+print(np.linalg.matrix_rank(np.column_stack([A,b]))) # 1
+</code></pre>
+<p>A zero row of coefficients only proves inconsistency when its right side is nonzero. A singular A alone does not distinguish no solution from infinitely many; you must also inspect b or the augmented rank.</p>
+<p><code>np.linalg.matrix_rank</code> uses a numerical tolerance, rather than exact symbolic arithmetic. Near-dependent rows can therefore be treated as dependent. Do not compare an approximate tiny determinant to exact zero as your only numerical diagnostic.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Rank examples viewed as lines</strong><p>A solution must lie on both lines. Parallel distinct lines never meet; intersecting lines meet once; coincident lines share every point.</p></figcaption><div class="geometry-grid"><div><strong>No solution</strong><svg viewBox="0 0 360 310" role="img" aria-label="Two parallel distinct lines: no intersection."><line x1="99" y1="245" x2="99" y2="25" stroke="#e4ebf1"/><line x1="143" y1="245" x2="143" y2="25" stroke="#e4ebf1"/><line x1="187" y1="245" x2="187" y2="25" stroke="#e4ebf1"/><line x1="231" y1="245" x2="231" y2="25" stroke="#e4ebf1"/><line x1="275" y1="245" x2="275" y2="25" stroke="#e4ebf1"/><line x1="319" y1="245" x2="319" y2="25" stroke="#e4ebf1"/><line x1="55" y1="201" x2="319" y2="201" stroke="#e4ebf1"/><line x1="55" y1="157" x2="319" y2="157" stroke="#e4ebf1"/><line x1="55" y1="113" x2="319" y2="113" stroke="#e4ebf1"/><line x1="55" y1="69" x2="319" y2="69" stroke="#e4ebf1"/><line x1="55" y1="25" x2="319" y2="25" stroke="#e4ebf1"/><line x1="55" y1="201" x2="319" y2="201" stroke="#5d7080" stroke-width="2"/><line x1="99" y1="245" x2="99" y2="25" stroke="#5d7080" stroke-width="2"/><line x1="55" y1="113.0" x2="319" y2="245.0" stroke="#176c70" stroke-width="4"/><line x1="55" y1="102.0" x2="319" y2="234.0" stroke="#c34f15" stroke-width="4" stroke-dasharray="8 5"/><text x="325" y="214">x</text><text x="108" y="20">y</text><text x="180" y="291" text-anchor="middle" font-size="13">None: solution count</text></svg></div><div><strong>One solution</strong><svg viewBox="0 0 360 310" role="img" aria-label="Two lines intersect at (1,1): one solution."><line x1="99" y1="245" x2="99" y2="25" stroke="#e4ebf1"/><line x1="143" y1="245" x2="143" y2="25" stroke="#e4ebf1"/><line x1="187" y1="245" x2="187" y2="25" stroke="#e4ebf1"/><line x1="231" y1="245" x2="231" y2="25" stroke="#e4ebf1"/><line x1="275" y1="245" x2="275" y2="25" stroke="#e4ebf1"/><line x1="319" y1="245" x2="319" y2="25" stroke="#e4ebf1"/><line x1="55" y1="201" x2="319" y2="201" stroke="#e4ebf1"/><line x1="55" y1="157" x2="319" y2="157" stroke="#e4ebf1"/><line x1="55" y1="113" x2="319" y2="113" stroke="#e4ebf1"/><line x1="55" y1="69" x2="319" y2="69" stroke="#e4ebf1"/><line x1="55" y1="25" x2="319" y2="25" stroke="#e4ebf1"/><line x1="55" y1="201" x2="319" y2="201" stroke="#5d7080" stroke-width="2"/><line x1="99" y1="245" x2="99" y2="25" stroke="#5d7080" stroke-width="2"/><line x1="55" y1="113.0" x2="319" y2="245.0" stroke="#176c70" stroke-width="4"/><line x1="55" y1="98.33333333333331" x2="319" y2="274.3333333333333" stroke="#c34f15" stroke-width="4" stroke-dasharray="8 5"/><circle cx="143" cy="157" r="6" fill="#633296"/><text x="153" y="147">(1,1)</text><text x="325" y="214">x</text><text x="108" y="20">y</text><text x="180" y="291" text-anchor="middle" font-size="13">Unique: solution count</text></svg></div><div><strong>Infinitely many</strong><svg viewBox="0 0 360 310" role="img" aria-label="Both equations describe the same line: infinitely many solutions."><line x1="99" y1="245" x2="99" y2="25" stroke="#e4ebf1"/><line x1="143" y1="245" x2="143" y2="25" stroke="#e4ebf1"/><line x1="187" y1="245" x2="187" y2="25" stroke="#e4ebf1"/><line x1="231" y1="245" x2="231" y2="25" stroke="#e4ebf1"/><line x1="275" y1="245" x2="275" y2="25" stroke="#e4ebf1"/><line x1="319" y1="245" x2="319" y2="25" stroke="#e4ebf1"/><line x1="55" y1="201" x2="319" y2="201" stroke="#e4ebf1"/><line x1="55" y1="157" x2="319" y2="157" stroke="#e4ebf1"/><line x1="55" y1="113" x2="319" y2="113" stroke="#e4ebf1"/><line x1="55" y1="69" x2="319" y2="69" stroke="#e4ebf1"/><line x1="55" y1="25" x2="319" y2="25" stroke="#e4ebf1"/><line x1="55" y1="201" x2="319" y2="201" stroke="#5d7080" stroke-width="2"/><line x1="99" y1="245" x2="99" y2="25" stroke="#5d7080" stroke-width="2"/><line x1="55" y1="113.0" x2="319" y2="245.0" stroke="#176c70" stroke-width="4"/><line x1="55" y1="113.0" x2="319" y2="245.0" stroke="#c34f15" stroke-width="4" stroke-dasharray="8 5"/><text x="325" y="214">x</text><text x="108" y="20">y</text><text x="180" y="291" text-anchor="middle" font-size="13">Infinite: solution count</text></svg></div></div><p class="visual-note">Solid teal: x+2y=3. Dashed orange: the second equation of each lecture example. Coincident lines overlap exactly.</p></figure>
+<h2 id="15-matrix-product-properties-and-weighted-scores">15. Matrix-product properties and weighted scores</h2>
+<p>For compatible matrices:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Property</th>
+  <th>Identity</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Associative</td>
+  <td><code>(A@B)@C = A@(B@C)</code> mathematically</td>
+</tr>
+<tr>
+  <td>Distributive</td>
+  <td><code>A@(B+C) = A@B + A@C</code></td>
+</tr>
+<tr>
+  <td>Usually not commutative</td>
+  <td><code>A@B</code> need not equal <code>B@A</code></td>
+</tr>
+<tr>
+  <td>Identity</td>
+  <td><code>A@I = A</code>, <code>I@A = A</code> with compatible sizes</td>
+</tr>
+<tr>
+  <td>Transpose reverses order</td>
+  <td><code>(A@B).T = B.T@A.T</code></td>
+</tr>
+</tbody>
+</table></div>
+<p>Floating-point evaluation orders can differ slightly despite mathematical associativity. Use <code>np.allclose</code> to compare numerical identities.</p>
+<p>The lecture's final-score weights are 30% Maths, 30% Physics, 20% Chemistry and 20% English:</p>
+<pre><code class="language-python">w = np.array([.3,.3,.2,.2])
+score = marks@w # (5,4)@(4,) gives (5,)
+print(np.round(score,1)) # [79.3 82.8 64.9 87.7 69.7]
+assert np.allclose(score,(marks*w).sum(axis=1))
+</code></pre>
+<p>Each score is a dot product of one student's row with the weight vector. Asha's score is <code>78*.3+85*.3+62*.2+90*.2=79.3</code>. <code>(marks*w)</code> first makes a weighted table; summing across columns completes the score calculation.</p>
+<h3>Gram matrix AᵀA</h3>
+<pre><code class="language-python">A = np.array([[1.,2.],[3.,4.],[5.,6.]]) # (3,2)
+gram = A.T@A
+print(gram) # [[35. 44.], [44. 56.]]
+print(gram.shape) # (2,2)
+assert np.allclose(gram,gram.T)
+</code></pre>
+<p>For real A of shape <code>(m,n)</code>, A.T@A is <code>(n,n)</code>, square and symmetric. Its entries are dot products between columns. Its diagonal contains squared column lengths.</p>
+<p>Supporting insight: it is positive semidefinite because <code>v.T@(A.T@A)@v = ||A@v||² &gt;= 0</code>. That does <strong>not</strong> make it automatically invertible: dependent columns can produce a singular Gram matrix. A@A.T instead compares rows and has shape <code>(m,m)</code>.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Output: final weighted scores</strong><p>The four subject weights add to 1. Each score is one row’s dot product with [.3,.3,.2,.2].</p></figcaption><svg viewBox="0 0 650 285" role="img" aria-label="Weighted scores for the five students"><text x="90" y="43" text-anchor="end">Asha</text><rect x="110" y="20" width="372.7" height="32" rx="5" fill="#176c70"/><text x="492.7" y="43">79.3</text><text x="90" y="91" text-anchor="end">Ravi</text><rect x="110" y="68" width="389.2" height="32" rx="5" fill="#176c70"/><text x="509.2" y="91">82.8</text><text x="90" y="139" text-anchor="end">Meena</text><rect x="110" y="116" width="305.0" height="32" rx="5" fill="#176c70"/><text x="425.0" y="139">64.9</text><text x="90" y="187" text-anchor="end">Kiran</text><rect x="110" y="164" width="412.2" height="32" rx="5" fill="#176c70"/><text x="532.2" y="187">87.7</text><text x="90" y="235" text-anchor="end">Arjun</text><rect x="110" y="212" width="327.6" height="32" rx="5" fill="#176c70"/><text x="447.6" y="235">69.7</text></svg></figure>
+<h2 id="16-dot-product-outer-product-and-orthogonality">16. Dot product, outer product and orthogonality</h2>
+<pre><code class="language-python">u = np.array([1.,2.,3.])
+v = np.array([4.,5.,6.])
+print(u@v) # 32.0: one number
+print(np.outer(u,v))
+# [[4. 5. 6.]
+#  [8. 10. 12.]
+#  [12. 15. 18.]]
+assert np.array_equal(np.outer(u,v),u[:,None]*v[None,:])
+</code></pre>
+<p>The <strong>dot product</strong> sums matching products and needs equal vector lengths. The <strong>outer product</strong> keeps every pairwise product and can use vectors of different lengths: lengths m and n give an m×n matrix.</p>
+<p>For two 1-D arrays, <code>u @ v</code> is the dot product. <code>u.T @ v</code> is still a dot product because the 1-D transpose changes no shape; it does not create an outer product.</p>
+<p>Two real vectors are orthogonal if their dot product is zero. For example, <code>[1,1]</code> and <code>[1,−1]</code> are perpendicular because <code>1*1+1*(−1)=0</code>. A zero vector has dot product zero with every vector, but it has no defined direction or cosine angle.</p>
+<h2 id="17-trace-and-determinant">17. Trace and determinant</h2>
+<h3>Trace: sum the main diagonal</h3>
+<pre><code class="language-python">A = np.array([[1.,2.],[3.,4.]])
+print(np.trace(A)) # 5.0
+</code></pre>
+<p>The usual linear-algebra trace is defined for square matrices. NumPy also permits summing diagonals of rectangular arrays; do not infer that every square-matrix identity then applies unchanged.</p>
+<p>For compatible A and B making both AB and BA square, <code>trace(AB)=trace(BA)</code>, even when AB≠BA and the two square products have different sizes.</p>
+<h3>Determinant: an area/volume scale with orientation</h3>
+<p>For a 2×2 matrix <code>[[a,b],[c,d]]</code>, determinant is <code>ad−bc</code>:</p>
+<pre><code class="language-python">A = np.array([[1.,2.],[3.,4.]])
+print(round(np.linalg.det(A))) # -2
+S = np.array([[1.,2.],[2.,4.]])
+print(np.linalg.det(S)) # 0.0 for this singular example
+</code></pre>
+<p>Absolute determinant is the area scaling factor in 2-D, or volume scaling factor in 3-D. A negative determinant reverses orientation; it does not mean a negative area. Determinant zero means the square transformation collapses at least one independent direction and has no inverse.</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Property for compatible square matrices</th>
+  <th>Formula</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>Product</td>
+  <td><code>det(A@B)=det(A)*det(B)</code></td>
+</tr>
+<tr>
+  <td>Transpose</td>
+  <td><code>det(A.T)=det(A)</code></td>
+</tr>
+<tr>
+  <td>Scale entire n×n matrix</td>
+  <td><code>det(c*A)=c**n*det(A)</code></td>
+</tr>
+<tr>
+  <td>Triangular matrix</td>
+  <td>Product of diagonal entries</td>
+</tr>
+<tr>
+  <td>Swap two rows</td>
+  <td>Changes determinant sign</td>
+</tr>
+<tr>
+  <td>Scale one row by c</td>
+  <td>Multiplies determinant by c</td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>Common trap:</strong> scaling the whole n×n matrix scales all n rows, so the factor is cⁿ, not c. <code>det(A+B)</code> is not generally <code>det(A)+det(B)</code>.</p>
+<pre><code class="language-python">A = np.array([[1.,2.],[3.,4.]])
+print(round(np.linalg.det(3*A))) # -18 = 3**2 * (-2)
+T = np.array([[2.,7.,8.],[0.,3.,9.],[0.,0.,-1.]])
+print(round(np.linalg.det(T))) # -6 = 2*3*(-1)
+</code></pre>
+<p>Determinants require square inputs in NumPy. Invertibility is an exact mathematical property; floating-point determinant magnitude by itself is not a reliable universal conditioning test.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Determinant geometry: transform the unit square</strong><p>Grey is the original unit square; teal is its image. The panels fit their own coordinate ranges, so compare the stated determinants rather than screen areas.</p></figcaption><div class="geometry-grid"><div><strong>A=[[1,2],[3,4]]: area factor 2</strong><svg viewBox="0 0 400 330" role="img" aria-label="Area doubles and orientation reverses; determinant -2.0"><polygon points="87.9,263.2 159.3,263.2 159.3,235.1 87.9,235.1" fill="#dce6f2" stroke="#61778c" stroke-width="2"/><polygon points="87.9,263.2 159.3,179.0 302.1,66.8 230.7,151.0" fill="#b8e4d5" fill-opacity=".65" stroke="#176c70" stroke-width="3"/><circle cx="87.9" cy="263.2" r="3" fill="#153c51"/><text x="92.9" y="257.2" font-size="12">0</text><circle cx="159.3" cy="179.0" r="3" fill="#153c51"/><text x="164.3" y="173.0" font-size="12">A e1</text><circle cx="302.1" cy="66.8" r="3" fill="#153c51"/><text x="307.1" y="60.8" font-size="12">A(e1+e2)</text><circle cx="230.7" cy="151.0" r="3" fill="#153c51"/><text x="235.7" y="145.0" font-size="12">A e2</text><text x="200" y="315" text-anchor="middle">det(A) = -2</text></svg></div><div><strong>A=[[1,2],[2,4]]: area collapses to zero</strong><svg viewBox="0 0 400 330" role="img" aria-label="The transformed square collapses to a line; determinant 0.0"><polygon points="87.9,260.8 159.3,260.8 159.3,228.9 87.9,228.9" fill="#dce6f2" stroke="#61778c" stroke-width="2"/><polygon points="87.9,260.8 159.3,196.9 302.1,69.2 230.7,133.1" fill="#b8e4d5" fill-opacity=".65" stroke="#176c70" stroke-width="3"/><circle cx="87.9" cy="260.8" r="3" fill="#153c51"/><text x="92.9" y="254.8" font-size="12">0</text><circle cx="159.3" cy="196.9" r="3" fill="#153c51"/><text x="164.3" y="190.9" font-size="12">A e1</text><circle cx="302.1" cy="69.2" r="3" fill="#153c51"/><text x="307.1" y="63.2" font-size="12">A(e1+e2)</text><circle cx="230.7" cy="133.1" r="3" fill="#153c51"/><text x="235.7" y="127.1" font-size="12">A e2</text><text x="200" y="315" text-anchor="middle">det(A) = 0</text></svg></div></div></figure>
+<h2 id="18-inverse-and-solving-ax-b">18. Inverse and solving Ax=b</h2>
+<p>For square A, its inverse reverses its transformation: <code>A@A_inverse=I</code> and <code>A_inverse@A=I</code>. Not every matrix has one.</p>
+<p>For <code>A=[[a,b],[c,d]]</code> with <code>ad−bc≠0</code>, the inverse is:</p>
+<p><code>(1/(ad−bc)) * [[d,−b],[−c,a]]</code>.</p>
+<pre><code class="language-python">A = np.array([[4.,7.],[2.,6.]])
+inverse = np.linalg.inv(A)
+print(np.round(inverse,3)) # [[.6 -.7], [-.2 .4]]
+assert np.allclose(A@inverse,np.eye(2))
+</code></pre>
+<p>For an n×n A, these conditions are equivalent mathematically:</p>
+<ul>
+<li>A is invertible.</li>
+<li>det(A)≠0.</li>
+<li>rank(A)=n.</li>
+<li>Its columns are linearly independent.</li>
+<li>Ax=b has exactly one solution for <strong>every</strong> b.</li>
+</ul>
+<p>The words “for every b” matter. A singular system can still have solutions for some b, but not a unique solution in the square case.</p>
+<h3>Prefer solve rather than explicitly forming the inverse</h3>
+<pre><code class="language-python">A = np.array([[4.,7.],[2.,6.]])
+b = np.array([18.,14.])
+x = np.linalg.solve(A,b)
+print(np.round(x,6)) # [1. 2.]
+assert np.allclose(A@x,b)
+</code></pre>
+<p><code>np.linalg.solve</code> is designed to solve a square full-rank system directly. Compared with computing <code>inv(A)@b</code>, it generally avoids unnecessary work and is the preferred numerical approach. Neither method rescues badly conditioned data automatically.</p>
+<p>A singular A raises <code>np.linalg.LinAlgError</code> in an ordinary solve. Rectangular or least-squares problems require a different routine such as <code>np.linalg.lstsq</code>; that is a useful extension, not a claim that the lecture covered its full theory. A least-squares result is not necessarily an exact solution.</p>
+<h3>Order reversal is crucial</h3>
+<p>For invertible square matrices: <code>(A@B)⁻¹ = B⁻¹@A⁻¹</code>, and <code>(A.T)⁻¹=(A⁻¹).T</code>. The reverse order cancels the transformations in the correct sequence. Matrix division is not elementwise division: <code>1/A</code> takes reciprocal entries and generally is not A⁻¹.</p>
+<p><strong>Memory tip:</strong> transpose and inverse both reverse the order of a product.</p>
+<h2 id="19-norms-and-cosine-similarity">19. Norms and cosine similarity</h2>
+<p>A norm measures size. For x=[3,−4]:</p>
+<div class="table-scroll"><table>
+<thead>
+<tr>
+  <th>Norm</th>
+  <th>Formula</th>
+  <th style="text-align:right">Result</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+  <td>L2 / Euclidean</td>
+  <td>sqrt(sum(xᵢ²))</td>
+  <td style="text-align:right">5</td>
+</tr>
+<tr>
+  <td>L1</td>
+  <td>sum(abs(xᵢ))</td>
+  <td style="text-align:right">7</td>
+</tr>
+<tr>
+  <td>L∞</td>
+  <td>max(abs(xᵢ))</td>
+  <td style="text-align:right">4</td>
+</tr>
+</tbody>
+</table></div>
+<pre><code class="language-python">x = np.array([3.,-4.])
+print(np.linalg.norm(x))          # 5.0
+print(np.linalg.norm(x,ord=1))    # 7.0
+print(np.linalg.norm(x,ord=np.inf)) # 4.0
+A = np.array([[1.,2.],[3.,4.]])
+print(np.linalg.norm(A,'fro')) # sqrt(30), about 5.477
+</code></pre>
+<p>The Frobenius norm of a matrix is the square root of the sum of squares of <strong>all</strong> its entries. For a plain 2-D matrix, <code>np.linalg.norm(A)</code> defaults to that Frobenius calculation; <code>ord=2</code> explicitly asks for a different matrix norm, the spectral norm. Do not assume every “2” setting means flatten-and-sum-squares.</p>
+<p>Cosine similarity for nonzero real vectors is <code>u@v / (norm(u)*norm(v))</code>. It measures angle rather than length:</p>
+<pre><code class="language-python">u = np.array([1.,0.])
+v = np.array([0.,2.])
+cosine = (u@v)/(np.linalg.norm(u)*np.linalg.norm(v))
+print(cosine) # 0.0: perpendicular
+</code></pre>
+<p>Same direction gives 1, opposite direction gives −1, and perpendicular gives 0. Multiplying either vector by a positive scale does not change the cosine. A zero vector makes the denominator zero and needs an explicit policy; its cosine similarity is undefined.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Norms of [3,−4]: straight line versus component totals</strong><p>L2 is the diagonal length 5. L1 is 3+4=7. L∞ is the larger absolute component, 4.</p></figcaption><svg viewBox="0 0 470 330" role="img" aria-label="The vector 3 minus 4 forms a right triangle with lengths 3, 4 and 5">
+<line x1="75" y1="60" x2="360" y2="60" stroke="#8c9eaf"/><line x1="75" y1="30" x2="75" y2="290" stroke="#8c9eaf"/>
+<path d="M75 60 L255 60 L255 300 Z" fill="#e5f3ed" stroke="#176c70" stroke-width="3"/>
+<text x="165" y="48">3</text><text x="265" y="190">4</text><text x="130" y="205">L2 = 5</text>
+<text x="45" y="55">0</text><text x="270" y="315">(3,−4)</text><text x="380" y="65">x</text><text x="60" y="25">y</text></svg></figure>
+<h2 id="20-eigenvalues-and-eigenvectors">20. Eigenvalues and eigenvectors</h2>
+<p>An eigenvector v is a <strong>nonzero</strong> vector satisfying <code>A@v = lambda*v</code>. The matrix maps that direction to a scalar multiple of itself. A positive eigenvalue stretches/shrinks without reversing direction; a negative one reverses it; zero collapses the vector to zero.</p>
+<p>The lecture uses <code>K=[[2,1],[1,2]]</code>:</p>
+<pre><code class="language-python">K = np.array([[2.,1.],[1.,2.]])
+v1 = np.array([1.,1.])
+v2 = np.array([1.,-1.])
+print(K@v1) # [3. 3.] = 3*v1
+print(K@v2) # [1. -1.] = 1*v2
+</code></pre>
+<p>Why are these directions special? Applying K to <code>[1,0]</code> gives <code>[2,1]</code>, which changes its direction. Applying K to <code>[1,1]</code> gives <code>[3,3]</code>, which stays on the same line and is exactly three times the original vector. An eigenvector identifies a direction with this simple scaling behavior.</p>
+<p>Thus (lambda=3, v=[1,1]) and (lambda=1, v=[1,−1]) are eigenpairs. Scaling an eigenvector by any nonzero factor gives another eigenvector for the same eigenvalue.</p>
+<p>The characteristic equation is <code>det(K−lambda*I)=0</code>:</p>
+<p><code>(2−lambda)²−1 = lambda²−4lambda+3 = (lambda−1)(lambda−3)</code>.</p>
+<p>Its roots are 1 and 3. Their sum is trace(K)=4; their product is det(K)=3. For square matrices, eigenvalue sums/products count algebraic multiplicity.</p>
+<h3>NumPy returns eigenvectors as columns</h3>
+<pre><code class="language-python">values, vectors = np.linalg.eig(K)
+print(np.sort(values).real) # [1. 3.]: eigenvalues are real for this symmetric K
+for i,value in enumerate(values):
+    v = vectors[:,i] # COLUMN i belongs to eigenvalue i
+    assert np.allclose(K@v,value*v)
+assert np.allclose(K@vectors,vectors*values)
+</code></pre>
+<p>Do not use <code>vectors[i]</code> to retrieve the matching eigenvector: that selects a row. Eigenvalue order and eigenvector signs need not match your hand solution. NumPy usually returns normalized eigenvectors, so [1,1] may appear as approximately [0.707,0.707] or its negative. Depending on the routine/environment, real eigenvalues may be represented as complex values with zero imaginary parts; <code>.real</code> above is appropriate because this K is real symmetric. Do not discard genuine imaginary parts for arbitrary matrices.</p>
+<p>For real symmetric matrices, <code>np.linalg.eigh</code> is the specialized routine and returns real eigenvalues in ascending order with orthonormal eigenvector columns. It is a useful supporting API distinction; the slide demonstrates <code>eig</code>.</p>
+<p>Not every real square matrix has real eigenvalues, and not every square matrix has a full set of independent eigenvectors. Zero is allowed as an eigenvalue; the zero vector is excluded as an eigenvector.</p>
+<p><strong>Memory tip:</strong> eigenvectors are directions; eigenvalues are their scale factors; NumPy stores the directions in columns.</p>
+<!-- WEEK8-VISUAL -->
+<figure class="matrix-figure "><figcaption><strong>Eigenvectors: directions that keep their line</strong><p>Dashed teal is v; solid orange is K@v. For λ=3 the output is three times longer; for λ=1 it coincides with the input.</p></figcaption><div class="geometry-grid"><svg viewBox="0 0 400 350" role="img" aria-label="Eigenvalue three stretches the vector"><defs><marker id="eig-three-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="context-stroke"/></marker></defs><line x1="30" y1="175" x2="360" y2="175" stroke="#c3ced8"/><line x1="190" y1="25" x2="190" y2="315" stroke="#c3ced8"/><line x1="190" y1="175" x2="316.0" y2="49.0" stroke="#c34f15" stroke-width="5" marker-end="url(#eig-three-arrow)"/><line x1="190" y1="175" x2="232.0" y2="133.0" stroke="#176c70" stroke-width="3" stroke-dasharray="5 3" marker-end="url(#eig-three-arrow)"/><text x="324.0" y="43.0" font-size="13">Kv = [3, 3]</text><text x="200" y="335" text-anchor="middle">λ = 3; v = [1, 1]</text></svg><svg viewBox="0 0 400 350" role="img" aria-label="Eigenvalue one leaves the vector unchanged"><defs><marker id="eig-one-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0 0 L10 5 L0 10Z" fill="context-stroke"/></marker></defs><line x1="30" y1="175" x2="360" y2="175" stroke="#c3ced8"/><line x1="190" y1="25" x2="190" y2="315" stroke="#c3ced8"/><line x1="190" y1="175" x2="232.0" y2="217.0" stroke="#c34f15" stroke-width="5" marker-end="url(#eig-one-arrow)"/><line x1="190" y1="175" x2="232.0" y2="217.0" stroke="#176c70" stroke-width="3" stroke-dasharray="5 3" marker-end="url(#eig-one-arrow)"/><text x="240.0" y="211.0" font-size="13">Kv = [1, -1]</text><text x="200" y="335" text-anchor="middle">λ = 1; v = [1, -1]</text></svg></div></figure>
+<h2 id="21-coding-practice-try-before-opening-the-answers">21. Coding practice: try before opening the answers</h2>
+<h3>A. Compute the lecture's weighted scores two ways</h3>
+<p>Use the marks matrix and weights [.3,.3,.2,.2]. Verify that matrix multiplication equals elementwise multiplication followed by a reduction. Predict both output shapes.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">w = np.array([.3,.3,.2,.2])
+s1 = marks@w
+s2 = (marks*w).sum(axis=1)
+assert s1.shape==s2.shape==(5,)
+assert np.allclose(s1,s2)
+print(np.round(s1,1)) # [79.3 82.8 64.9 87.7 69.7]
+</code></pre>
+<p>The intermediate weighted table has shape (5,4); reducing axis 1 removes the subject axis.</p>
+</details>
+
+<h3>B. Normalize rows and verify their sums</h3>
+<p>Normalize <code>[[2.,6.],[3.,1.]]</code> so each row sums to 1. Explain why keeping the total's axis matters even for a square table.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">X = np.array([[2.,6.],[3.,1.]])
+correct = X/X.sum(axis=1,keepdims=True)
+wrong = X/X.sum(axis=1)
+print(correct) # [[.25 .75], [.75 .25]]
+print(wrong)   # [[.25 1.5], [.375 .25]]
+assert np.allclose(correct.sum(axis=1),1)
+</code></pre>
+<p>The wrong expression runs because a length-2 vector matches two columns. It divides column 0 by row 0's total and column 1 by row 1's total, rather than dividing each row by its own total.</p>
+</details>
+
+<h3>C. Classify a system using rank</h3>
+<p>Write a function returning 'none', 'unique' or 'infinite' for a real linear system with one right-side vector. Test all three lecture cases.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">def classify_system(A,b):
+    A = np.asarray(A,dtype=float)
+    b = np.asarray(b,dtype=float)
+    if A.ndim!=2 or b.shape!=(A.shape[0],):
+        raise ValueError('Expected a matrix and one right-side vector')
+    rank_A = np.linalg.matrix_rank(A)
+    rank_aug = np.linalg.matrix_rank(np.column_stack([A,b]))
+    if rank_A&lt;rank_aug:
+        return 'none'
+    if rank_A==A.shape[1]:
+        return 'unique'
+    return 'infinite'
+
+print(classify_system([[1,2],[2,4]],[3,7])) # none
+print(classify_system([[1,2],[2,3]],[3,5])) # unique
+print(classify_system([[1,2],[2,4]],[3,6])) # infinite
+</code></pre>
+<p>The number of unknowns is the number of columns. Numerical rank tolerances need care for near-singular data; the small exact-looking examples here are well separated.</p>
+</details>
+
+<h3>D. Apply row operations without changing the original</h3>
+<p>For <code>[[1.,2.],[3.,4.]]</code>, swap rows then add twice the new first row to the second. Check the final determinant.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">A = np.array([[1.,2.],[3.,4.]])
+M = A.copy()
+M[[0,1]] = M[[1,0]]
+M[1] += 2*M[0]
+print(M) # [[3. 4.], [7. 10.]]
+assert np.isclose(np.linalg.det(M),-np.linalg.det(A))
+assert np.array_equal(A,[[1.,2.],[3.,4.]])
+</code></pre>
+<p>The swap changes determinant sign; row addition leaves it unchanged. The original remains available.</p>
+</details>
+
+<h3>E. Solve and validate, including a zero initial pivot</h3>
+<p>Solve <code>[[0.,1.],[2.,3.]] @ x = [1.,5.]</code> with the learning elimination function and <code>np.linalg.solve</code>.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">A = np.array([[0.,1.],[2.,3.]])
+b = np.array([1.,5.])
+x = gaussian_solve(A,b)
+print(x) # [1. 1.]
+assert np.allclose(x,np.linalg.solve(A,b))
+assert np.allclose(A@x,b)
+</code></pre>
+<p>A zero top-left entry does not prove singularity. Partial pivoting swaps the second row into the first pivot position.</p>
+</details>
+
+<h3>F. Verify eigenpairs without depending on their order</h3>
+<p>Compute eigenpairs of K=[[2.,1.],[1.,2.]], validate every pair, and check trace and determinant identities.</p>
+<details>
+<summary>Solution</summary>
+
+<pre><code class="language-python">K = np.array([[2.,1.],[1.,2.]])
+values, vectors = np.linalg.eig(K)
+assert np.allclose(K@vectors,vectors*values)
+assert np.isclose(values.sum(),np.trace(K))
+assert np.isclose(values.prod(),np.linalg.det(K))
+assert np.allclose(np.sort(values),[1,3])
+</code></pre>
+<p>Column i must stay associated with eigenvalue i. If you reorder eigenvalues, reorder the corresponding eigenvector columns too.</p>
+</details>
+
+<h2 id="22-mcqs-and-output-questions">22. MCQs and output questions</h2>
+<p>Choose one option per question. For shape questions, distinguish a 1-D array from a row/column matrix.</p>
+<p>| # | Question | Options |
+|---|---|---|
+| 1 | Mathematical a₂₃ corresponds to? | A <code>A[2,3]</code>; B <code>A[1,2]</code>; C <code>A[2,1]</code>; D <code>A[3,2]</code> |
+| 2 | A has shape (5,4); <code>A.sum(axis=0)</code> has? | A (5,); B (4,); C (5,4); D scalar |
+| 3 | <code>A.sum(axis=1,keepdims=True)</code> has? | A (5,1); B (1,4); C (5,); D (4,) |
+| 4 | A (5,4) plus a (5,) array? | A always works; B broadcasting error; C gives (5,5); D gives (4,5) |
+| 5 | Correct per-row division for (5,4)? | A <code>A/A.sum(axis=1)</code>; B <code>A/A.sum(axis=1,keepdims=True)</code>; C <code>A/A.sum(axis=0)</code>; D <code>A/A.T</code> |
+| 6 | <code>A*B</code> for NumPy arrays normally means? | A matrix product; B elementwise product; C dot only; D inverse |
+| 7 | <code>(2,3)@(3,4)</code> has shape? | A (3,3); B (2,4); C (2,3); D error |
+| 8 | <code>A**2</code> means? | A matrix square always; B square each entry; C inverse; D transpose |
+| 9 | Identity for elementwise multiplication? | A zero matrix; B all-ones array; C identity matrix; D A.T |
+| 10 | Diagonal D on the left, D@A, scales? | A columns; B rows; C determinant only; D no values |
+| 11 | Diagonal D on the right, A@D, scales? | A columns; B rows; C diagonals only; D no values |
+| 12 | Swapping two rows changes determinant by? | A no change; B factor −1; C factor 2; D factor n |
+| 13 | Add twice another row: determinant? | A unchanged; B doubled; C squared; D becomes zero |
+| 14 | det(3A) for 2×2 A is? | A 3det(A); B 6det(A); C 9det(A); D det(A)/3 |
+| 15 | <code>[[1,2],[3,4]]</code> determinant? | A 10; B −2; C 2; D −5 |
+| 16 | Zero determinant in a square matrix means? | A invertible; B singular; C necessarily all-zero matrix; D unique solution for every b |
+| 17 | rank(A)=1, rank([A|b])=2 gives? | A one solution; B infinitely many; C no solution; D need only det |
+| 18 | Both ranks=1 with two unknowns gives? | A no solution; B unique; C infinitely many; D always zero x |
+| 19 | Both ranks=2 with two unknowns gives? | A unique; B infinite; C none; D cannot tell |
+| 20 | Preferred square full-rank solve? | A <code>1/A</code>; B <code>np.linalg.solve(A,b)</code>; C <code>A*b</code>; D <code>A/b</code> |
+| 21 | Inverse of AB is? | A A⁻¹B⁻¹; B B⁻¹A⁻¹; C AᵀBᵀ; D A+B |
+| 22 | Transpose of AB is? | A AᵀBᵀ; B BᵀAᵀ; C AB; D BA |
+| 23 | For A shape (5,4), A.T@A has? | A (5,5); B (4,4); C (5,4); D scalar |
+| 24 | Dot of two length-3 vectors gives? | A (3,3); B one scalar; C (3,); D (1,3) |
+| 25 | Outer product of length-2 and length-3 vectors gives? | A (2,3); B scalar; C error; D (3,2) |
+| 26 | L2 norm of [3,−4]? | A 7; B 4; C 5; D −1 |
+| 27 | L1 norm of [3,−4]? | A −1; B 5; C 7; D 4 |
+| 28 | Cosine similarity of two nonzero perpendicular vectors? | A 1; B −1; C 0; D undefined |
+| 29 | Eigenvector corresponding to <code>values[i]</code> from eig is? | A <code>vectors[i]</code>; B <code>vectors[:,i]</code>; C <code>vectors[i,i]</code>; D <code>values[:,i]</code> |
+| 30 | K=[[2,1],[1,2]] has eigenvalues? | A 2,2; B 1,3; C −1,1; D 0,4 |
+| 31 | Which cannot be an eigenvector? | A a negative-scaled direction; B a nonunit vector; C zero vector; D a vector for eigenvalue zero |
+| 32 | Sum of eigenvalues of a square matrix equals? | A determinant; B trace; C rank; D Frobenius norm |
+| 33 | Product of eigenvalues equals? | A determinant; B trace; C rank; D row sum |
+| 34 | If the first elimination pivot is zero, what can help? | A declare no solution immediately; B swap in a usable remaining row; C replace b with zero; D multiply row by zero |
+| 35 | Marks dataset entries below 60 are? | A [55,58]; B [55,60,58]; C [58]; D none |</p>
+<details>
+<summary>Answers with short explanations</summary>
+
+<ol>
+<li><strong>B</strong> — subtract one from both mathematical indices.</li>
+<li><strong>B</strong> — reduce rows, keep four columns.</li>
+<li><strong>A</strong> — the column axis becomes length 1.</li>
+<li><strong>B</strong> — rightmost sizes 4 and 5 conflict.</li>
+<li><strong>B</strong> — one total per row needs a column-shaped array.</li>
+<li><strong>B</strong> — <code>@</code> performs matrix multiplication.</li>
+<li><strong>B</strong> — inside dimensions match, outside dimensions remain.</li>
+<li><strong>B</strong> — use A@A for a compatible matrix square.</li>
+<li><strong>B</strong> — every entry multiplies by 1.</li>
+<li><strong>B</strong> — diagonal left multiplication scales rows.</li>
+<li><strong>A</strong> — diagonal right multiplication scales columns.</li>
+<li><strong>B</strong> — swapping reverses orientation.</li>
+<li><strong>A</strong> — adding another row's multiple preserves determinant.</li>
+<li><strong>C</strong> — cⁿ with n=2 gives 9.</li>
+<li><strong>B</strong> — 1<em>4−2</em>3=−2.</li>
+<li><strong>B</strong> — an independent direction is lost.</li>
+<li><strong>C</strong> — augmented rank detects inconsistency.</li>
+<li><strong>C</strong> — one free variable remains.</li>
+<li><strong>A</strong> — consistent with a pivot for each unknown.</li>
+<li><strong>B</strong> — solve the system directly.</li>
+<li><strong>B</strong> — undo the product's operations in reverse order.</li>
+<li><strong>B</strong> — transpose reverses multiplication order.</li>
+<li><strong>B</strong> — (4,5)@(5,4) gives (4,4).</li>
+<li><strong>B</strong> — sum three matching products.</li>
+<li><strong>A</strong> — keep all 2×3 pairwise products.</li>
+<li><strong>C</strong> — sqrt(9+16)=5.</li>
+<li><strong>C</strong> — |3|+|−4|=7.</li>
+<li><strong>C</strong> — dot product is zero, norms are nonzero.</li>
+<li><strong>B</strong> — eigenvectors are columns.</li>
+<li><strong>B</strong> — characteristic roots are 1 and 3.</li>
+<li><strong>C</strong> — the eigenvector definition requires nonzero v.</li>
+<li><strong>B</strong> — count eigenvalues with multiplicity.</li>
+<li><strong>A</strong> — determinant equals their product.</li>
+<li><strong>B</strong> — zero in one position does not prove singularity.</li>
+<li><strong>A</strong> — 60 meets the passing threshold.</li>
+</ol>
+</details>
+
+<h2 id="23-common-exam-traps-and-memory-sheet">23. Common exam traps and memory sheet</h2>
+<ul>
+<li>Write shapes first: <code>(n,)</code>, <code>(n,1)</code> and <code>(1,n)</code> are different.</li>
+<li><code>*</code>, <code>@</code>, <code>**2</code> and <code>np.exp</code> are four distinct operations.</li>
+<li>The axis you reduce disappears unless you keep its length-one dimension.</li>
+<li>A square table can hide a wrongly oriented broadcast; check the numerical row/column meaning too.</li>
+<li>Zero totals and zero standard deviations require explicit policies.</li>
+<li>Row operations with fractions need float storage; changing dtype afterward cannot restore lost fractions.</li>
+<li>Apply elimination to the whole augmented row, including b.</li>
+<li>Largest pivot means largest <strong>absolute</strong> value in the active column.</li>
+<li>A zero initial pivot may be fixed by swapping; it does not automatically mean no solution.</li>
+<li>Rank is counted after accounting for dependence, not by counting original nonzero rows.</li>
+<li>Singular A can mean no solution or infinitely many depending on b.</li>
+<li>Scaling one row multiplies determinant by c; scaling a whole n×n matrix multiplies it by cⁿ.</li>
+<li>Negative determinant means flipped orientation, not negative area.</li>
+<li>Inverse and transpose identities reverse product order.</li>
+<li>A Gram matrix is symmetric but may still be singular.</li>
+<li>Dot product is a scalar; outer product is a table of combinations.</li>
+<li>Cosine for a zero vector is undefined.</li>
+<li>Eigenvector signs/scales and eig output order can vary; verify the defining equation.</li>
+<li>An eigenvalue may be zero; an eigenvector may not be zero.</li>
+<li>Compare approximate numerical results with <code>allclose</code>/<code>isclose</code>, using a tolerance suitable for the scale and task.</li>
+</ul>
+<p><strong>Memory phrases:</strong> inside sizes match for <code>@</code>; left diagonal scales rows, right diagonal scales columns; row shares keep a column of totals; rank versus unknown count determines free variables; transpose/inverse reverse order; eigenvectors live in NumPy columns.</p>
+<p>For revision, first compute the marks totals and weighted scores by hand for one student. Next redo Gaussian elimination and the three rank cases. Then solve the six coding tasks and MCQs without opening answers. Finish by explaining why one tempting wrong expression, such as square-table row normalization without keepdims, can run but still be wrong.</p>
+<h2 id="24-sources-and-scope">24. Sources and scope</h2>
+<p>Primary lecture source: <code>Lectures/Week 8/LinearAlgebra-Numpy.pptx</code>.</p>
+<p>Slide mapping: dataset/notation 2–4; special matrices 5; elementwise operations/masks 6–8; broadcasting 9; reductions/normalization 10–12; diagonal scaling/row operations 13–14; elimination/rank 15–17; matrix-product properties 18–19; trace/determinant 20; inverse/solve 21; norms/eigenvalues 22.</p>
+<p>The tutorial notebook <code>Tutorial/Week 8/graph_search_inclass_dijkstra_questions.ipynb</code> and <code>DA5301W_Assignment_2.pdf</code> were checked for scope and cover earlier graph-search work. No separate linear-algebra assignment is present in this lecture folder.</p>
+<p>The manual elimination function, zero-denominator guards, square-table broadcasting trap, numerical conditioning notes, Gram-matrix positivity, <code>eigh</code> distinction and least-squares mention are supporting explanations beyond the slides. The guide preserves the lecture's marks, matrix products, elimination system, rank examples, inverse and eigenpairs.</p>
+</main></div>
+<script>
+const answers = [...document.querySelectorAll('details')];
+const toggle = document.getElementById('answers');
+toggle.addEventListener('click', () => {
+  const open = answers.some(item => !item.open);
+  answers.forEach(item => item.open = open);
+  toggle.textContent = open ? 'Collapse all answers' : 'Expand all answers';
+});
+document.getElementById('print').addEventListener('click', () => window.print());
+let states;
+window.addEventListener('beforeprint', () => { states = answers.map(item => item.open); answers.forEach(item => item.open = true); });
+window.addEventListener('afterprint', () => { if(states) answers.forEach((item,index) => item.open = states[index]); });
+
+
+document.querySelectorAll('.product-demo').forEach(demo=>{
+ const {A,B}=JSON.parse(demo.querySelector('.product-data').textContent);
+ const buttons=[...demo.querySelectorAll('.product-output button')];
+ const choose=button=>{
+  const i=Number(button.dataset.i),j=Number(button.dataset.j);
+  demo.querySelectorAll('.factor-a td').forEach(cell=>cell.classList.toggle('selected',Number(cell.dataset.row)===i));
+  demo.querySelectorAll('.factor-b td').forEach(cell=>cell.classList.toggle('selected',Number(cell.dataset.col)===j));
+  buttons.forEach(b=>b.classList.toggle('active',b===button));
+  const terms=A[i].map((a,k)=>`${a} × ${B[k][j]}`);
+  const total=A[i].reduce((sum,a,k)=>sum+a*B[k][j],0);
+  demo.querySelector('output').textContent=`Entry (${i},${j}): row ${i} of A · column ${j} of B = ${terms.join(' + ')} = ${total}.`;
+ };
+ buttons.forEach(button=>button.addEventListener('click',()=>choose(button)));choose(buttons[1]);
+});
+document.querySelectorAll('.elimination-demo').forEach(demo=>{
+ const frames=JSON.parse(demo.querySelector('.elimination-data').textContent);let index=0;
+ const render=()=>{
+  const frame=frames[index],table=document.createElement('table');table.className='matrix-table';
+  const header=document.createElement('tr');['x','y','z','b'].forEach(text=>{const th=document.createElement('th');th.textContent=text;header.append(th);});table.append(header);
+  frame.M.forEach((row,i)=>{const tr=document.createElement('tr');if(i===frame.row)tr.className='changed';
+   row.forEach(value=>{const td=document.createElement('td');td.textContent=String(value);tr.append(td);});table.append(tr);});
+  demo.querySelector('.elimination-grid').replaceChildren(table);demo.querySelector('output').textContent=`Step ${index+1}/${frames.length}: ${frame.message}`;
+  demo.querySelector('[data-elim="back"]').disabled=index===0;demo.querySelector('[data-elim="next"]').disabled=index===frames.length-1;
+ };
+ demo.querySelectorAll('[data-elim]').forEach(button=>button.addEventListener('click',()=>{
+  if(button.dataset.elim==='next')index=Math.min(index+1,frames.length-1);
+  if(button.dataset.elim==='back')index=Math.max(0,index-1);
+  if(button.dataset.elim==='reset')index=0;render();
+ }));let savedIndex=0;
+ window.addEventListener('beforeprint',()=>{savedIndex=index;index=frames.length-1;render();});
+ window.addEventListener('afterprint',()=>{index=savedIndex;render();});render();
+});
+</script></body></html>
